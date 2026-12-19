@@ -34,10 +34,6 @@ Optional: to flash `boot.img` instead, use **Install** > **Install Image**, sele
 1. Download and install [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk).
 2. Open the Manager. It should show **Working**.
 
-```sh
-adb install -r KernelSU_Next_v3.4.2_33355-release.apk
-```
-
 ## Credits
 
 - Kernel source: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225)
