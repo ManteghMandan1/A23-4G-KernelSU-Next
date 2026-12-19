@@ -30,9 +30,9 @@ jobs:
         if: github.ref == 'refs/heads/susfs-2.4.0'
         run: |
           set -euo pipefail
-          sha=$(cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 .github/susfs240/c4 | sha256sum | cut -d' ' -f1)
+          sha=$(cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | sha256sum | cut -d' ' -f1)
           test "$sha" = "100b9ea0989a90a4d69f56b23c48f58060d072df63f72f9e9c49103b6fe48549"
-          cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 .github/susfs240/c4 | base64 -d | xz -d > susfs240.patch
+          cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | base64 -d | xz -d > susfs240.patch
           patch -p1 < susfs240.patch
 
       - name: Install build dependencies
