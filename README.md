@@ -2,11 +2,11 @@
 
 | File | SHA-256 |
 |:--|:--|
-| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `3fa57e67cc25961adcce84ece9f1619418f4cd5e3d216261bac38dd224db7b7a` |
-| [boot.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/boot.img) - optional | `ada903add1f4453f4d9cf3f3214adc0c1ef015e29e10c662d00f9f8ba87a0975` |
-| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/dtbo.img) - optional | `10e10b9606973e14638575f65343ade447900f99253385c7be5d6703084112ae` |
-| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/SHA256SUMS.txt) | - |
-| [Release page](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/tag/Mantegh-Mandan-a23-4.19.325-KernelSU-Next) | - |
+| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `3fa57e67cc25961adcce84ece9f1619418f4cd5e3d216261bac38dd224db7b7a` |
+| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/boot.img) - optional | `ada903add1f4453f4d9cf3f3214adc0c1ef015e29e10c662d00f9f8ba87a0975` |
+| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/dtbo.img) - optional | `10e10b9606973e14638575f65343ade447900f99253385c7be5d6703084112ae` |
+| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325-KernelSU-Next/SHA256SUMS.txt) | - |
+| [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/Mantegh-Mandan-a23-4.19.325-KernelSU-Next) | - |
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
 
 ## How to install
