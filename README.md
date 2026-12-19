@@ -1,7 +1,3 @@
-# Mantegh-Mandan Kernel
-
-A kernel for A23-based devices.
-
 ## Download
 
 | File | SHA-256 |
