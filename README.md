@@ -34,14 +34,11 @@ Optional: to flash `boot.img` instead, use **Install** > **Install Image**, sele
 1. Download and install [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk).
 2. Open the Manager. It should show **Working**.
 
-```sh
-adb install -r KernelSU_Next_v3.4.2_33355-release.apk
-```
-
 ## Credits
 
 - Kernel source: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225)
 - Root driver: [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)
 - SUSFS: [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)
+- SUSFS v2.4.0 patch for Linux 4.19: [JackA1ltman/NonGKI_Kernel_Build_2nd](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd)
 - Non-GKI legacy SUSFS integration and manual hook fixes: [6078HITHEDAY/tb128fu-kernelsu-next-reference](https://github.com/6078HITHEDAY/tb128fu-kernelsu-next-reference)
 - Flashable zip: [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3)

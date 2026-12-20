@@ -2,15 +2,9 @@ name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 on:
   workflow_dispatch:
-    inputs:
-      materialize:
-        description: 'Commit applied patch files to branch'
-        required: false
-        default: 'false'
   push:
     branches:
       - main
-      - susfs-2.4.0
     paths:
       - 'fs/**'
       - 'kernel/**'
@@ -30,25 +24,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      - name: Apply SUSFS 2.4.0 test patch (branch only)
-        if: github.ref == 'refs/heads/susfs-2.4.0'
-        run: |
-          set -euo pipefail
-          sha=$(cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | sha256sum | cut -d' ' -f1)
-          test "$sha" = "100b9ea0989a90a4d69f56b23c48f58060d072df63f72f9e9c49103b6fe48549"
-          cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | base64 -d | xz -d > susfs240.patch
-          patch -p1 < susfs240.patch
-          for f in .github/susfs240/fix*.patch; do [ -e "$f" ] && patch -p1 < "$f"; done
-
-      - name: Commit applied files to branch
-        if: github.ref == 'refs/heads/susfs-2.4.0' && inputs.materialize == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -u
-          git commit -m "kernel: port SUSFS v2.4.0 to 4.19 with KernelSU-Next glue [skip ci]" || echo nothing to commit
-          git push origin HEAD:susfs-2.4.0
 
       - name: Install build dependencies
         run: |
@@ -107,11 +82,11 @@ jobs:
             build.log
 
       - name: Publish release
-        if: success() && github.ref == 'refs/heads/main'
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: Mantegh-Mandan-a23-4.19.325-KernelSU-Next
-          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS (A23 4G)
+          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS v2.4.0 (A23 4G)
           body: |
             ## Mantegh-Mandan Kernel for Galaxy A23 4G (SM-A235F/M/N)
 
@@ -121,7 +96,7 @@ jobs:
             ### Root and hiding
             - **KernelSU-Next** latest legacy driver (`v3.4.2` source line, version `33327`, UAPI 5) built with manual hooks - no kprobes.
             - Works with the official **KernelSU-Next Manager v3.4.2 (33355)**.
-            - **SUSFS v2.1.0 (NON-GKI)** built in and enabled: sus_path, sus_mount, sus_kstat, spoof_uname, hide KSU/SUSFS symbols, spoof cmdline, open_redirect, sus_map, AVC log spoofing.
+            - **SUSFS v2.4.0 (NON-GKI)** built in and enabled: sus_path, sus_mount, sus_kstat, spoof_uname, hide KSU/SUSFS symbols, spoof cmdline, open_redirect, sus_map, AVC log spoofing, sus_path UID filter, priority UID filter.
             - SELinux hardenings and timing side-channel fixes from blxyzY master.
 
             ### Device and performance
@@ -142,9 +117,7 @@ jobs:
             2. Flash `Mantegh-Mandan-A23-4G-4.19.325.zip` in TWRP and reboot.
             3. Install the official KernelSU-Next Manager v3.4.2 APK: https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2
                (`KernelSU_Next_v3.4.2_33355-release.apk`).
-            4. Open the Manager. It should show **Working**, kernel version `33327-5`, and SuSFS `v2.1.0 (NON-GKI)`.
-
-            > The previous ReSukiSU manager is not needed with this build. Do not flash the old KernelSU-Next legacy release `ksun-a23-4.19.325`; it did not include SUSFS.
+            4. Open the Manager. It should show **Working**, kernel version `33327-5`, and SuSFS `v2.4.0 (NON-GKI)`.
 
             Full guide, backup and rollback steps are in README.md.
           files: |
