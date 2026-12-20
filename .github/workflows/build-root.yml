@@ -2,6 +2,11 @@ name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 on:
   workflow_dispatch:
+    inputs:
+      materialize:
+        description: 'Commit applied patch files to branch'
+        required: false
+        default: 'false'
   push:
     branches:
       - main
@@ -35,6 +40,15 @@ jobs:
           cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | base64 -d | xz -d > susfs240.patch
           patch -p1 < susfs240.patch
           for f in .github/susfs240/fix*.patch; do [ -e "$f" ] && patch -p1 < "$f"; done
+
+      - name: Commit applied files to branch
+        if: github.ref == 'refs/heads/susfs-2.4.0' && inputs.materialize == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "kernel: port SUSFS v2.4.0 to 4.19 with KernelSU-Next glue [skip ci]" || echo nothing to commit
+          git push origin HEAD:susfs-2.4.0
 
       - name: Install build dependencies
         run: |
