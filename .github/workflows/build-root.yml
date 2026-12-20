@@ -86,7 +86,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: Mantegh-Mandan-a23-4.19.325-KernelSU-Next
-          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS (A23 4G)
+          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS v2.4.0 (A23 4G)
           body: |
             ## Mantegh-Mandan Kernel for Galaxy A23 4G (SM-A235F/M/N)
 
@@ -96,7 +96,7 @@ jobs:
             ### Root and hiding
             - **KernelSU-Next** latest legacy driver (`v3.4.2` source line, version `33327`, UAPI 5) built with manual hooks - no kprobes.
             - Works with the official **KernelSU-Next Manager v3.4.2 (33355)**.
-            - **SUSFS v2.1.0 (NON-GKI)** built in and enabled: sus_path, sus_mount, sus_kstat, spoof_uname, hide KSU/SUSFS symbols, spoof cmdline, open_redirect, sus_map, AVC log spoofing.
+            - **SUSFS v2.4.0 (NON-GKI)** built in and enabled: sus_path, sus_mount, sus_kstat, spoof_uname, hide KSU/SUSFS symbols, spoof cmdline, open_redirect, sus_map, AVC log spoofing, sus_path UID filter, priority UID filter.
             - SELinux hardenings and timing side-channel fixes from blxyzY master.
 
             ### Device and performance
@@ -117,9 +117,7 @@ jobs:
             2. Flash `Mantegh-Mandan-A23-4G-4.19.325.zip` in TWRP and reboot.
             3. Install the official KernelSU-Next Manager v3.4.2 APK: https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2
                (`KernelSU_Next_v3.4.2_33355-release.apk`).
-            4. Open the Manager. It should show **Working**, kernel version `33327-5`, and SuSFS `v2.1.0 (NON-GKI)`.
-
-            > The previous ReSukiSU manager is not needed with this build. Do not flash the old KernelSU-Next legacy release `ksun-a23-4.19.325`; it did not include SUSFS.
+            4. Open the Manager. It should show **Working**, kernel version `33327-5`, and SuSFS `v2.4.0 (NON-GKI)`.
 
             Full guide, backup and rollback steps are in README.md.
           files: |
