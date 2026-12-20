@@ -1,5 +1,10 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
+env:
+  # Bump this version for a new release. Each version gets its own tag and release.
+  # Rebuilding the same version updates that release in place.
+  RELEASE_VERSION: v2.4.0
+
 on:
   workflow_dispatch:
   push:
@@ -72,7 +77,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Mantegh-Mandan-A23-4G-4.19.325-KernelSU-Next
+          name: Mantegh-Mandan-A23-4G-4.19.325-KernelSU-Next-${{ env.RELEASE_VERSION }}
           if-no-files-found: error
           path: |
             dist/Mantegh-Mandan-A23-4G-4.19.325.zip
@@ -85,10 +90,11 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: Mantegh-Mandan-a23-4.19.325-KernelSU-Next
-          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS v2.4.0 (A23 4G)
+          tag_name: ${{ env.RELEASE_VERSION }}
+          name: Mantegh-Mandan ${{ env.RELEASE_VERSION }} - Kernel 4.19.325 + KernelSU-Next + SUSFS v2.4.0 (A23 4G)
+          make_latest: true
           body: |
-            ## Mantegh-Mandan Kernel for Galaxy A23 4G (SM-A235F/M/N)
+            ## Mantegh-Mandan Kernel ${{ env.RELEASE_VERSION }} for Galaxy A23 4G (SM-A235F/M/N)
 
             Based on [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225) master (all upstream fixes included).
             Kernel name shown in Android settings: `4.19.325-cip137-st21-Mantegh-Mandan`.
