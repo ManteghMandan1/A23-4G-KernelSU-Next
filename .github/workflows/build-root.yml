@@ -34,6 +34,7 @@ jobs:
           test "$sha" = "100b9ea0989a90a4d69f56b23c48f58060d072df63f72f9e9c49103b6fe48549"
           cat .github/susfs240/c0 .github/susfs240/c1 .github/susfs240/c2 .github/susfs240/c3 | base64 -d | xz -d > susfs240.patch
           patch -p1 < susfs240.patch
+          for f in .github/susfs240/fix*.patch; do [ -e "$f" ] && patch -p1 < "$f"; done
 
       - name: Install build dependencies
         run: |
