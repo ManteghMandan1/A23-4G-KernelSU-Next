@@ -174,8 +174,6 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 	int i, stop = 0;
 	struct list_head data_path_list;
 	INIT_LIST_HEAD(&data_path_list);
-	unsigned long data_app_magic = 0;
-
 	// Initialize APK cache list
 	struct apk_path_hash *pos, *n;
 	list_for_each_entry (pos, &apk_path_hash_list, list) {
@@ -210,26 +208,13 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 				goto skip_iterate;
 			}
 
-			// grab magic on first folder, which is /data/app
-			if (!data_app_magic) {
-				if (file->f_inode->i_sb->s_magic) {
-					data_app_magic = file->f_inode->i_sb->s_magic;
-					pr_info("%s: dir: %s got magic! 0x%lx\n", __func__,
-							pos->dirpath, data_app_magic);
-				} else {
-					filp_close(file, NULL);
-					goto skip_iterate;
-				}
-			}
-
-			if (file->f_inode->i_sb->s_magic != data_app_magic) {
-				pr_info("%s: skip: %s magic: 0x%lx expected: 0x%lx\n",
-						__func__, pos->dirpath,
-						file->f_inode->i_sb->s_magic, data_app_magic);
-				filp_close(file, NULL);
-				goto skip_iterate;
-			}
-
+			/*
+			 * Do not skip directories with a different s_magic. On some
+			 * Android versions /data/app subdirectories live on IncFS or
+			 * another stacked filesystem, and skipping them hides the
+			 * Manager app. The APK signature check below still verifies
+			 * that the found package is a valid Manager.
+			 */
 			candidate_path[0] = 0;
 			iterate_dir(file, &ctx.ctx);
 			filp_close(file, NULL);
