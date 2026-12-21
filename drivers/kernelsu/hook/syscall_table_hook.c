@@ -231,7 +231,8 @@ static long ksu_sth_reboot(const struct pt_regs *regs)
 	unsigned int cmd = (unsigned int)PT_REGS_PARM3(regs);
 	unsigned long arg4 = (unsigned long)PT_REGS_SYSCALL_PARM4(regs);
 
-	ksu_handle_sys_reboot(magic1, magic2, cmd, (void __user **)&arg4);
+	if (magic1 == 0xDEADBEEF)
+		return ksu_handle_sys_reboot(magic1, magic2, cmd, (void __user **)&arg4);
 
 	return ksu_sth_call_orig(__NR_reboot, regs);
 }

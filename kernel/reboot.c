@@ -311,6 +311,7 @@ DEFINE_MUTEX(system_transition_mutex);
  * reboot doesn't sync: do that yourself before calling this.
  */
 #if defined(CONFIG_KSU) && defined(CONFIG_KSU_MANUAL_HOOK)
+#define KSU_INSTALL_MAGIC1 0xDEADBEEF
 extern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd,
 				 void __user **arg);
 #endif
@@ -325,7 +326,9 @@ SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,
 	pid_ns = task_active_pid_ns(current);
 
 #if defined(CONFIG_KSU) && defined(CONFIG_KSU_MANUAL_HOOK)
-	ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
+	ret = ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
+	if (magic1 == KSU_INSTALL_MAGIC1)
+		return ret;
 #endif
 
 
