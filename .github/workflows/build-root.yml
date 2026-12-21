@@ -60,7 +60,7 @@ jobs:
         run: |
           set -o pipefail
           python3 build.py --root \
-            --localversion "-Mantagh-Mandan-V1" \
+            --localversion="-Mantagh-Mandan-V1" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
             --pack-dtbo \
