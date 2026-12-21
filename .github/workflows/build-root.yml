@@ -59,7 +59,7 @@ jobs:
       - name: Build kernel (root / KernelSU-Next + SUSFS)
         run: |
           set -o pipefail
-          python3 build.py --root \
+          LOCALVERSION= python3 build.py --root \
             --localversion="-Mantagh-Mandan-V1" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
