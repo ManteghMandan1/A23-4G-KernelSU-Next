@@ -1,9 +1,9 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 env:
-  # Bump this version for a new release. Each version gets its own tag and release.
+  # Version tag and release name. Each version gets its own tag and release.
   # Rebuilding the same version updates that release in place.
-  RELEASE_VERSION: v2.4.3
+  RELEASE_VERSION: V1
 
 on:
   workflow_dispatch:
@@ -15,7 +15,6 @@ on:
       - 'kernel/**'
       - 'arch/**'
       - 'drivers/**'
-      - 'tools/**'
       - 'build.py'
 
 permissions:
@@ -57,13 +56,11 @@ jobs:
       - name: Clone AnyKernel3
         run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
 
-      - name: Apply Android 17 init.rc injection fix
-        run: python3 tools/fix_a17_initrc.py
-
       - name: Build kernel (root / KernelSU-Next + SUSFS)
         run: |
           set -o pipefail
           python3 build.py --root \
+            --localversion "-Mantagh-Mandan-V1" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
             --pack-dtbo \
