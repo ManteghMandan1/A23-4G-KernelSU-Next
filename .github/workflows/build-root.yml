@@ -3,7 +3,7 @@ name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 env:
   # Bump this version for a new release. Each version gets its own tag and release.
   # Rebuilding the same version updates that release in place.
-  RELEASE_VERSION: v2.4.1
+  RELEASE_VERSION: v2.4.2
 
 on:
   workflow_dispatch:

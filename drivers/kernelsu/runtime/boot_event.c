@@ -11,6 +11,7 @@
 #include "ksu.h"
 #include "runtime/ksud_boot.h"
 #include "runtime/ksud.h"
+#include "manager/manager_identity.h"
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
 
@@ -74,6 +75,14 @@ void on_post_fs_data(void)
 	ksu_check_ksud();
 	pr_info("ksud %s\n", ksu_ksud_present ? "present" : "not installed");
 	ksu_debug_log("post_fs: ksud_present=%d", ksu_ksud_present);
+	/*
+	 * /data/system/packages.list can already exist when the observer
+	 * starts, so no FS_CREATE event arrives for it. Run the search once
+	 * here to crown the Manager on every boot.
+	 */
+	track_throne(false);
+	ksu_debug_log("post_fs: throne tracked appid=%d",
+		      ksu_get_manager_appid());
 	// sanity check, this may influence the performance
 	ksu_stop_input_hook_runtime();
 	ksu_selinux_hide_handle_post_fs_data();

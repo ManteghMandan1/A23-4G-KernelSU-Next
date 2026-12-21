@@ -9,6 +9,8 @@
 #include <linux/slab.h>
 #include <linux/task_work.h>
 #include <linux/thread_info.h>
+#include <linux/workqueue.h>
+#include <linux/jiffies.h>
 #include <linux/seccomp.h>
 #include <linux/printk.h>
 #include <linux/sched.h>
@@ -24,6 +26,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "ksu.h"
 #include "manager/manager_identity.h"
+#include "manager/throne_tracker.h"
 #include "infra/seccomp_cache.h"
 #include "supercall/supercall.h"
 #include "hook/hook_manager.h"
@@ -40,11 +43,32 @@ static inline void ksu_handle_extra_susfs_work(void)
 }
 #endif
 
+/*
+ * Fallback for the case where on_post_fs_data() never runs or the
+ * packages.list observer misses the file. Retry the Manager search when
+ * zygote spawns an app, at most once every 2 seconds, until it is found.
+ */
+static unsigned long ksu_last_throne_retry;
+
+static void ksu_throne_retry_work_fn(struct work_struct *work)
+{
+	if (!ksu_is_manager_appid_valid())
+		track_throne(false);
+}
+
+static DECLARE_WORK(ksu_throne_retry_work, ksu_throne_retry_work_fn);
+
 int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 {
     // we rely on the fact that zygote always call setresuid(3) with same uids
 
     pr_info("handle_setresuid from %d to %d\n", old_uid, new_uid);
+
+    if (unlikely(!ksu_is_manager_appid_valid()) &&
+        time_after(jiffies, ksu_last_throne_retry + 2 * HZ)) {
+        ksu_last_throne_retry = jiffies;
+        schedule_work(&ksu_throne_retry_work);
+    }
 
     if (unlikely(is_uid_manager(new_uid))) {
 	ksu_debug_log("setuid: manager match uid=%d", new_uid);
