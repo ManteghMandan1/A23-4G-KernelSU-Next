@@ -35,7 +35,7 @@ Optional: to flash `boot.img` instead, use **Install** > **Install Image**, sele
 
 ## Credits
 
-- Fix kernel: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225)
+- Fix Kernel: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225)
 - Root driver: [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)
 - SUSFS: [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)
 - SUSFS v2.4.0 patch for Linux 4.19: [JackA1ltman/NonGKI_Kernel_Build_2nd](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd)
