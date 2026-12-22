@@ -1,12 +1,14 @@
 ## Download
 
+This build is for One UI and GSIs. SELinux is enforcing (stock behavior).
+
 | File | SHA-256 |
 |:--|:--|
-| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `b5cbb14a330b642fb7e710634320244c560110edb598a63e45a55f74e5f2cf05` |
-| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot.img) - optional | `418ca9b82494ca76422457e9426f85e878eeac5e6a169ab02ee27415390d55bd` |
-| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo.img) - optional | `b17488c511a3de1427797c867484ae32299bdb4fb3401718ea7fdc274b86a672` |
-| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/SHA256SUMS.txt) | - |
-| [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1) | - |
+| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `pending` |
+| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/boot.img) - optional | `pending` |
+| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/dtbo.img) - optional | `pending` |
+| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/SHA256SUMS.txt) | - |
+| [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1-Enforcing) | - |
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
 
 ## How to install
