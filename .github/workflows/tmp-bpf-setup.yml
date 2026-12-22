@@ -1,0 +1,232 @@
+name: Temp BPF 5.10 setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bpf-5.10
+      - name: Add resolve_btfids, BTF config and Makefile hook
+        run: |
+          set -euo pipefail
+          mkdir -p tools/bpf/resolve_btfids
+          base=https://raw.githubusercontent.com/torvalds/linux/v5.10
+          for f in Makefile main.c Build .gitignore; do
+            curl -sfL "$base/tools/bpf/resolve_btfids/$f" -o "tools/bpf/resolve_btfids/$f"
+          done
+          curl -sfL "$base/tools/lib/zalloc.c" -o tools/lib/zalloc.c
+          curl -sfL "$base/tools/lib/ctype.c" -o tools/lib/ctype.c
+          curl -sfL "$base/tools/include/linux/zalloc.h" -o tools/include/linux/zalloc.h
+          curl -sfL "$base/tools/include/linux/ctype.h" -o tools/include/linux/ctype.h
+          cat > arch/arm64/configs/fragments/btf.config <<'EOF'
+          # BTF for BPF 5.10 evaluation build
+          CONFIG_DEBUG_INFO=y
+          CONFIG_DEBUG_INFO_DWARF4=y
+          CONFIG_DEBUG_INFO_BTF=y
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # --- btf.h ---
+          btf_h = '''/* SPDX-License-Identifier: LGPL-2.1 */
+          /* Copyright (c) 2018 Facebook */
+
+          #ifndef __BPF_BTF_H
+          #define __BPF_BTF_H
+
+          #include <stdbool.h>
+          #include <linux/types.h>
+          #include <linux/btf.h>
+
+          #define BTF_ELF_SEC ".BTF"
+
+          struct btf;
+          struct btf_ext;
+          struct btf_type;
+
+          typedef int (*btf_print_fn_t)(const char *, ...)
+          	__attribute__((format(printf, 1, 2)));
+
+          void btf__free(struct btf *btf);
+          struct btf *btf__new(__u8 *data, __u32 size, btf_print_fn_t err_log);
+          struct btf *btf__parse(const char *path, struct btf_ext **btf_ext);
+          __s32 btf__find_by_name(const struct btf *btf, const char *type_name);
+          const struct btf_type *btf__type_by_id(const struct btf *btf, __u32 id);
+          __u32 btf__get_nr_types(const struct btf *btf);
+          __s64 btf__resolve_size(const struct btf *btf, __u32 type_id);
+          int btf__resolve_type(const struct btf *btf, __u32 type_id);
+          int btf__fd(const struct btf *btf);
+          const char *btf__name_by_offset(const struct btf *btf, __u32 offset);
+
+          static inline __u16 btf_kind(const struct btf_type *t)
+          {
+          	return BTF_INFO_KIND(t->info);
+          }
+
+          static inline bool btf_is_struct(const struct btf_type *t)
+          {
+          	return btf_kind(t) == BTF_KIND_STRUCT;
+          }
+
+          static inline bool btf_is_union(const struct btf_type *t)
+          {
+          	return btf_kind(t) == BTF_KIND_UNION;
+          }
+
+          static inline bool btf_is_typedef(const struct btf_type *t)
+          {
+          	return btf_kind(t) == BTF_KIND_TYPEDEF;
+          }
+
+          static inline bool btf_is_func(const struct btf_type *t)
+          {
+          	return btf_kind(t) == BTF_KIND_FUNC;
+          }
+
+          #endif
+          '''
+          Path('tools/lib/bpf/btf.h').write_text(btf_h)
+
+          # --- btf.c ---
+          p = Path('tools/lib/bpf/btf.c')
+          s = p.read_text()
+          old_inc = '#include <errno.h>\n'
+          new_inc = '#include <errno.h>\n#include <fcntl.h>\n#include <libelf.h>\n#include <gelf.h>\n'
+          assert old_inc in s
+          s = s.replace(old_inc, new_inc, 1)
+          extra = '''
+          __u32 btf__get_nr_types(const struct btf *btf)
+          {
+          	return btf->nr_types;
+          }
+
+          struct btf *btf__parse(const char *path, struct btf_ext **btf_ext)
+          {
+          	Elf *elf = NULL;
+          	Elf_Scn *scn = NULL;
+          	Elf_Data *data = NULL;
+          	GElf_Shdr sh;
+          	size_t shstrndx;
+          	struct btf *btf = NULL;
+          	const char *name;
+          	int fd, err = -EINVAL;
+
+          	if (btf_ext)
+          		*btf_ext = NULL;
+
+          	fd = open(path, O_RDONLY);
+          	if (fd < 0)
+          		return ERR_PTR(-errno);
+
+          	if (elf_version(EV_CURRENT) == EV_NONE) {
+          		err = -EINVAL;
+          		goto out;
+          	}
+
+          	elf = elf_begin(fd, ELF_C_READ, NULL);
+          	if (!elf)
+          		goto out;
+
+          	if (elf_getshdrstrndx(elf, &shstrndx))
+          		goto out;
+
+          	while ((scn = elf_nextscn(elf, scn))) {
+          		if (!gelf_getshdr(scn, &sh))
+          			continue;
+          		name = elf_strptr(elf, shstrndx, sh.sh_name);
+          		if (name && !strcmp(name, BTF_ELF_SEC)) {
+          			data = elf_getdata(scn, NULL);
+          			break;
+          		}
+          	}
+
+          	if (!data || !data->d_buf || !data->d_size) {
+          		err = -ENOENT;
+          		goto out;
+          	}
+
+          	btf = calloc(1, sizeof(*btf));
+          	if (!btf) {
+          		err = -ENOMEM;
+          		goto out;
+          	}
+          	btf->fd = -1;
+          	btf->data = malloc(data->d_size);
+          	if (!btf->data) {
+          		err = -ENOMEM;
+          		goto out;
+          	}
+          	memcpy(btf->data, data->d_buf, data->d_size);
+          	btf->data_size = data->d_size;
+
+          	err = btf_parse_hdr(btf, NULL);
+          	if (err)
+          		goto out;
+          	err = btf_parse_str_sec(btf, NULL);
+          	if (err)
+          		goto out;
+          	err = btf_parse_type_sec(btf, NULL);
+          	if (err)
+          		goto out;
+
+          	elf_end(elf);
+          	close(fd);
+          	return btf;
+
+          out:
+          	if (btf)
+          		btf__free(btf);
+          	if (elf)
+          		elf_end(elf);
+          	close(fd);
+          	return ERR_PTR(err);
+          }
+          '''
+          s = s.rstrip() + '\n' + extra
+          p.write_text(s)
+
+          # --- Makefile ---
+          p = Path('Makefile')
+          s = p.read_text()
+          needle = '\nifdef CONFIG_STACK_VALIDATION\n'
+          assert needle in s
+          add = ('\nhas_libelf := $(call try-run,\\\n'
+                 '\t\techo "int main() {}" | $(HOSTCC) $(KBUILD_HOSTLDFLAGS) -xc -o /dev/null $(HOST_LIBELF_LIBS) -,1,0)\n'
+                 '\nifdef CONFIG_STACK_VALIDATION\n')
+          s = s.replace(needle, add, 1)
+          p0 = '\nPHONY += prepare0\n'
+          assert p0 in s
+          blk = ('\nifdef CONFIG_DEBUG_INFO_BTF\n'
+                 '  ifeq ($(has_libelf),1)\n'
+                 '    resolve_btfids_target := tools/bpf/resolve_btfids FORCE\n'
+                 '  else\n'
+                 '    ERROR_RESOLVE_BTFIDS := 1\n'
+                 '  endif\n'
+                 'endif\n')
+          s = s.replace(p0, blk + p0, 1)
+          old_prep = '\nprepare: prepare0 prepare-objtool\n'
+          assert old_prep in s
+          s = s.replace(old_prep, '\nprepare: prepare0 prepare-objtool prepare-resolve_btfids\n', 1)
+          gen = '\n# Generate some files\n# ---------------------------------------------------------------------------\n'
+          assert gen in s
+          tgt = ('\nPHONY += prepare-resolve_btfids\n'
+                 'prepare-resolve_btfids: $(resolve_btfids_target)\n'
+                 'ifeq ($(ERROR_RESOLVE_BTFIDS),1)\n'
+                 '\t@echo "error: Cannot resolve BTF IDs for CONFIG_DEBUG_INFO_BTF, please install libelf-dev, libelf-devel or elfutils-libelf-devel" >&2\n'
+                 '\t@false\n'
+                 'endif\n')
+          s = s.replace(gen, tgt + gen, 1)
+          p.write_text(s)
+          PY
+          git config user.name "Mantegh Mandan"
+          git config user.email "farhanhasanimoghadam@gmail.com"
+          git add Makefile tools/bpf/resolve_btfids tools/lib/zalloc.c tools/lib/ctype.c tools/include/linux/zalloc.h tools/include/linux/ctype.h tools/lib/bpf/btf.c tools/lib/bpf/btf.h arch/arm64/configs/fragments/btf.config
+          git commit -m "bpf-5.10: add BTF config, resolve_btfids tool and Makefile hook [skip ci]"
+          git push origin HEAD:bpf-5.10
