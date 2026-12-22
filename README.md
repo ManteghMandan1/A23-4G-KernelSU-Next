@@ -1,5 +1,7 @@
 ## Download
 
+This build is for OEM GSIs (ColorOS, Realme UI, etc.). SELinux is permissive.
+
 | File | SHA-256 |
 |:--|:--|
 | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `b5cbb14a330b642fb7e710634320244c560110edb598a63e45a55f74e5f2cf05` |
