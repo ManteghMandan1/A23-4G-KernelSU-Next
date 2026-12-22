@@ -1,8 +1,6 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 env:
-  # Version tag and release name. Each version gets its own tag and release.
-  # Rebuilding the same version updates that release in place.
   RELEASE_VERSION: V1
 
 on:
@@ -60,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           LOCALVERSION= python3 build.py --root \
-            --localversion="-Mantagh-Mandan-V1" \
+            --localversion="-Mantagh-Mandan-V1-Permissive" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
             --pack-dtbo \
@@ -92,7 +90,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
-          name: Mantegh-Mandan V1
+          name: Mantegh-Mandan V1 (Permissive)
           make_latest: true
           body: |
             - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)
