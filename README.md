@@ -2,9 +2,9 @@
 
 | File | SHA-256 |
 |:--|:--|
-| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `1c1d27a8cf264ed90b2d700dfdb26b6e715081772f6bac25215ef3a90b222401` |
-| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot.img) - optional | `e3c62523cbf2efe05e554a45799cfc20edbc4037cd86938601459cf20e5dd8bc` |
-| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo.img) - optional | `3583612cef846efba7bac99658906910c878cc0c371a752be5e896b830ac4863` |
+| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `b5cbb14a330b642fb7e710634320244c560110edb598a63e45a55f74e5f2cf05` |
+| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot.img) - optional | `418ca9b82494ca76422457e9426f85e878eeac5e6a169ab02ee27415390d55bd` |
+| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo.img) - optional | `b17488c511a3de1427797c867484ae32299bdb4fb3401718ea7fdc274b86a672` |
 | [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/SHA256SUMS.txt) | - |
 | [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1) | - |
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
