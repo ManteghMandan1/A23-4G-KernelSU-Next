@@ -462,7 +462,7 @@ def main() -> int:
             clean=args.clean,
             pack_boot=args.pack_boot,
             pack_dtbo=args.pack_dtbo,
-            pack_ak3=args.pack_ak3,
+            pack_ak3=args.ak3,
             localversion=args.localversion,
         )
         all_artifacts.extend(arts)
