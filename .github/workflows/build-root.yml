@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - permissive
     paths:
       - 'fs/**'
       - 'kernel/**'
@@ -96,7 +96,8 @@ jobs:
           make_latest: true
           body: |
             - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)
-            - **One UI:** 4.1 to 9.0 (Android 12 to 17)
+            - **Supported ROMs:** OEM GSIs (ColorOS, Realme UI, etc.)
+            - **SELinux:** Permissive
             - **Supported Manager:** KernelSU-Next Manager v3.4.2 (33355)
             - **SUSFS:** v2.4.0 (NON-GKI)
           files: |
