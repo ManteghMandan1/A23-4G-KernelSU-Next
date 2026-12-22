@@ -1,0 +1,66 @@
+name: Debug kernel build log
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache cpio flex \
+            libelf-dev libssl-dev python3 wget zstd zip xz-utils \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+
+      - name: Cache Neutron Clang 26052026
+        id: cache-clang
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/neutron-clang
+          key: neutron-clang-26052026
+
+      - name: Download & extract Neutron Clang 26052026
+        if: steps.cache-clang.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p neutron-clang
+          wget -q https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/26052026/neutron-clang-26052026.tar.zst
+          tar --zstd -xf neutron-clang-26052026.tar.zst -C neutron-clang
+          rm -f neutron-clang-26052026.tar.zst
+
+      - name: Clone AnyKernel3
+        run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
+
+      - name: Build kernel (root)
+        run: |
+          set -o pipefail
+          LOCALVERSION= python3 build.py --root \
+            --localversion="-Mantagh-Mandan-V1" \
+            --clang-dir "${{ github.workspace }}/neutron-clang" \
+            --pack-boot \
+            --pack-dtbo \
+            --ak3 \
+            --clean 2>&1 | tee build.log
+
+      - name: Save build log to debug-log branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp build.log /tmp/build.log 2>/dev/null || echo 'no build.log' > /tmp/build.log
+          git checkout -B debug-log
+          tail -n 4000 /tmp/build.log > debug-build.log
+          git add -f debug-build.log
+          git commit -m "debug build log [skip ci]" || true
+          git push -f origin debug-log
