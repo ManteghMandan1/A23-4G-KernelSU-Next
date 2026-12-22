@@ -1,0 +1,312 @@
+diff --git a/fs/susfs.c b/fs/susfs.c
+index 71818e5fb..2625022c1 100644
+--- a/fs/susfs.c
++++ b/fs/susfs.c
+@@ -25,6 +25,7 @@
+ #include <linux/bitmap.h>
+ #include <linux/limits.h>
+ #include <linux/rcupdate.h>
++#include <linux/proc_fs.h>
+ #include <linux/string.h>
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
+ #include <linux/vmalloc.h> // For compatibility with older kernels
+@@ -74,6 +75,53 @@ static inline void *susfs_kvmalloc(size_t size, gfp_t flags)
+ }
+ #endif
+ 
++/* /proc/susfs_* control nodes for SUSFS-Studio / FinaSU style management */
++static __maybe_unused char *susfs_proc_read_line(const char __user *ubuf, size_t count)
++{
++	char *kbuf;
++
++	if (count == 0 || count > SUSFS_MAX_LEN_PATHNAME + 32)
++		return ERR_PTR(-EINVAL);
++	kbuf = kzalloc(count + 1, GFP_KERNEL);
++	if (!kbuf)
++		return ERR_PTR(-ENOMEM);
++	if (copy_from_user(kbuf, ubuf, count)) {
++		kfree(kbuf);
++		return ERR_PTR(-EFAULT);
++	}
++	return kbuf;
++}
++
++static __maybe_unused int susfs_empty_proc_show(struct seq_file *m, void *v)
++{
++	return 0;
++}
++
++static __maybe_unused int susfs_empty_proc_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, susfs_empty_proc_show, NULL);
++}
++
++static __maybe_unused void susfs_clear_inode_flag(const char *pathname, int bit)
++{
++	struct path path;
++	struct inode *inode;
++	struct fuse_inode *fi;
++
++	if (kern_path(pathname, LOOKUP_FOLLOW, &path))
++		return;
++	inode = d_backing_inode(path.dentry);
++	if (inode && inode->i_mapping) {
++		if (inode->i_sb->s_magic == FUSE_SUPER_MAGIC) {
++			fi = get_fuse_inode(inode);
++			if (fi && fi->inode.i_mapping)
++				clear_bit(bit, &fi->inode.i_mapping->flags);
++		}
++		clear_bit(bit, &inode->i_mapping->flags);
++	}
++	path_put(&path);
++}
++
+ #ifdef CONFIG_KSU_SUSFS_ENABLE_LOG
+ DEFINE_STATIC_KEY_TRUE(susfs_is_log_enabled);
+ #define SUSFS_LOGI(fmt, ...) if (static_branch_likely(&susfs_is_log_enabled)) pr_info("susfs:[%u][%d][%s] " fmt, current_uid().val, current->pid, __func__, ##__VA_ARGS__)
+@@ -408,6 +456,53 @@ void susfs_add_sus_path_loop(void __user **user_info) {
+ 	SUSFS_LOGI("CMD_SUSFS_ADD_SUS_PATH_LOOP -> ret: %d\n", info.err);
+ }
+ 
++static void susfs_del_sus_path_loop_entry(const char *pathname)
++{
++	struct st_susfs_sus_path_list *cursor, *tmp, *removed = NULL;
++
++	mutex_lock(&susfs_mutex_lock_sus_path);
++	list_for_each_entry_safe(cursor, tmp, &LH_SUS_PATH_LOOP, list) {
++		if (!strcmp(cursor->target_pathname, pathname)) {
++			list_del_rcu(&cursor->list);
++			removed = cursor;
++			break;
++		}
++	}
++	mutex_unlock(&susfs_mutex_lock_sus_path);
++	if (removed) {
++		synchronize_srcu(&susfs_srcu_sus_path_loop);
++		kfree(removed);
++	}
++}
++
++static ssize_t susfs_path_proc_write(struct file *file, const char __user *ubuf,
++				     size_t count, loff_t *ppos)
++{
++	char *kbuf, *line;
++
++	kbuf = susfs_proc_read_line(ubuf, count);
++	if (IS_ERR(kbuf))
++		return PTR_ERR(kbuf);
++	line = strim(kbuf);
++	if (strncmp(line, "del ", 4) || !line[4]) {
++		kfree(kbuf);
++		return -EINVAL;
++	}
++	susfs_del_sus_path_loop_entry(line + 4);
++	susfs_clear_inode_flag(line + 4, AS_FLAGS_SUS_PATH);
++	SUSFS_LOGI("CMD proc del sus_path: '%s'\n", line + 4);
++	kfree(kbuf);
++	return count;
++}
++
++static const struct file_operations susfs_path_proc_fops = {
++	.open		= susfs_empty_proc_open,
++	.read		= seq_read,
++	.write		= susfs_path_proc_write,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
++
+ static void susfs_run_sus_path_loop(void) {
+ 	struct st_susfs_sus_path_list *cursor = NULL;
+ 	struct path path;
+@@ -1240,6 +1335,56 @@ __attribute__((hot)) bool susfs_is_inode_sus_kstat(struct inode *inode, bool *ou
+ 	return false;
+ }
+ 
++static bool susfs_del_sus_kstat_entry(const char *pathname)
++{
++	struct st_susfs_sus_kstat_hlist *entry = NULL, *removed = NULL;
++	struct hlist_node *tmp_node = NULL;
++	int bkt = 0;
++
++	mutex_lock(&susfs_mutex_lock_sus_kstat);
++	hash_for_each_safe(SUS_KSTAT_HLIST, bkt, tmp_node, entry, node) {
++		if (!strcmp(entry->info.target_pathname, pathname)) {
++			hash_del_rcu(&entry->node);
++			removed = entry;
++			break;
++		}
++	}
++	mutex_unlock(&susfs_mutex_lock_sus_kstat);
++	if (!removed)
++		return false;
++	synchronize_rcu();
++	kfree(removed);
++	susfs_clear_inode_flag(pathname, AS_FLAGS_SUS_KSTAT);
++	return true;
++}
++
++static ssize_t susfs_kstat_proc_write(struct file *file, const char __user *ubuf,
++				      size_t count, loff_t *ppos)
++{
++	char *kbuf, *line;
++
++	kbuf = susfs_proc_read_line(ubuf, count);
++	if (IS_ERR(kbuf))
++		return PTR_ERR(kbuf);
++	line = strim(kbuf);
++	if (strncmp(line, "del ", 4) || !line[4]) {
++		kfree(kbuf);
++		return -EINVAL;
++	}
++	susfs_del_sus_kstat_entry(line + 4);
++	SUSFS_LOGI("CMD proc del sus_kstat: '%s'\n", line + 4);
++	kfree(kbuf);
++	return count;
++}
++
++static const struct file_operations susfs_kstat_proc_fops = {
++	.open		= susfs_empty_proc_open,
++	.read		= seq_read,
++	.write		= susfs_kstat_proc_write,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
++
+ void susfs_sus_kstat_spoof_generic_fillattr(struct inode *inode, struct kstat *stat, u32 result_mask)
+ {
+ 	struct st_susfs_sus_kstat_hlist *entry = NULL;
+@@ -1753,6 +1898,81 @@ void susfs_add_open_redirect(void __user **user_info) {
+ 	SUSFS_LOGI("CMD_SUSFS_ADD_OPEN_REDIRECT -> ret: %d\n", info.err);
+ }
+ 
++static bool susfs_del_open_redirect_entry(const char *pathname)
++{
++	struct path target_path;
++	struct inode *target_inode;
++	struct st_susfs_open_redirect_hlist *entry = NULL, *removed_target = NULL, *removed_redirected = NULL;
++	struct hlist_node *tmp_node = NULL;
++	bool found = false;
++
++	if (kern_path(pathname, 0, &target_path))
++		return false;
++	target_inode = d_backing_inode(target_path.dentry);
++	if (!target_inode) {
++		path_put(&target_path);
++		return false;
++	}
++
++	mutex_lock(&susfs_mutex_lock_open_redirect);
++	hash_for_each_possible_safe(OPEN_REDIRECT_HLIST, entry, tmp_node, node, target_inode->i_ino) {
++		if (!entry->reversed_lookup_only &&
++		    !strcmp(entry->info.target_pathname, pathname)) {
++			hash_del_rcu(&entry->node);
++			removed_target = entry;
++			found = true;
++			break;
++		}
++	}
++	if (found) {
++		hash_for_each_possible_safe(OPEN_REDIRECT_HLIST, entry, tmp_node, node, removed_target->redirected_ino) {
++			if (entry->reversed_lookup_only &&
++			    !strcmp(entry->info.target_pathname, removed_target->info.redirected_pathname) &&
++			    !strcmp(entry->info.redirected_pathname, removed_target->info.target_pathname)) {
++				hash_del_rcu(&entry->node);
++				removed_redirected = entry;
++				break;
++			}
++		}
++	}
++	mutex_unlock(&susfs_mutex_lock_open_redirect);
++	path_put(&target_path);
++
++	if (removed_target) {
++		synchronize_srcu(&susfs_srcu_open_redirect);
++		kfree(removed_redirected);
++		kfree(removed_target);
++	}
++	return removed_target != NULL;
++}
++
++static ssize_t susfs_open_redirect_proc_write(struct file *file, const char __user *ubuf,
++					     size_t count, loff_t *ppos)
++{
++	char *kbuf, *line;
++
++	kbuf = susfs_proc_read_line(ubuf, count);
++	if (IS_ERR(kbuf))
++		return PTR_ERR(kbuf);
++	line = strim(kbuf);
++	if (strncmp(line, "del ", 4) || !line[4]) {
++		kfree(kbuf);
++		return -EINVAL;
++	}
++	susfs_del_open_redirect_entry(line + 4);
++	SUSFS_LOGI("CMD proc del sus_open_redirect: '%s'\n", line + 4);
++	kfree(kbuf);
++	return count;
++}
++
++static const struct file_operations susfs_open_redirect_proc_fops = {
++	.open		= susfs_empty_proc_open,
++	.read		= seq_read,
++	.write		= susfs_open_redirect_proc_write,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
++
+ struct filename *susfs_open_redirect_spoof_do_sys_openat(struct inode *inode) {
+ 	struct st_susfs_open_redirect_hlist *entry = NULL;
+ 	struct filename *new_filename = NULL;
+@@ -1908,6 +2128,33 @@ void susfs_add_sus_map(void __user **user_info) {
+ 	}
+ 	SUSFS_LOGI("CMD_SUSFS_ADD_SUS_MAP -> ret: %d\n", info.err);
+ }
++
++static ssize_t susfs_map_proc_write(struct file *file, const char __user *ubuf,
++				    size_t count, loff_t *ppos)
++{
++	char *kbuf, *line;
++
++	kbuf = susfs_proc_read_line(ubuf, count);
++	if (IS_ERR(kbuf))
++		return PTR_ERR(kbuf);
++	line = strim(kbuf);
++	if (strncmp(line, "del ", 4) || !line[4]) {
++		kfree(kbuf);
++		return -EINVAL;
++	}
++	susfs_clear_inode_flag(line + 4, AS_FLAGS_SUS_MAP);
++	SUSFS_LOGI("CMD proc del sus_map: '%s'\n", line + 4);
++	kfree(kbuf);
++	return count;
++}
++
++static const struct file_operations susfs_map_proc_fops = {
++	.open		= susfs_empty_proc_open,
++	.read		= seq_read,
++	.write		= susfs_map_proc_write,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
+ #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MAP
+ 
+ /* priority uid filter */
+@@ -2740,6 +2987,18 @@ static void susfs_run_extra_works(struct work_struct *work) {
+ /* susfs_init */
+ void susfs_init(void) {\
+ 	SUSFS_LOGI("Initializing susfs_extra_works\n");
++#ifdef CONFIG_KSU_SUSFS_SUS_PATH
++	proc_create("susfs_path", 0600, NULL, &susfs_path_proc_fops);
++#endif
++#ifdef CONFIG_KSU_SUSFS_SUS_MAP
++	proc_create("susfs_map", 0600, NULL, &susfs_map_proc_fops);
++#endif
++#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
++	proc_create("susfs_kstat", 0600, NULL, &susfs_kstat_proc_fops);
++#endif
++#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
++	proc_create("susfs_open_redirect", 0600, NULL, &susfs_open_redirect_proc_fops);
++#endif
+ 	INIT_WORK(&susfs_extra_works, susfs_run_extra_works);
+ 	SUSFS_LOGI("susfs is initialized! version: " SUSFS_VERSION " \n");
+ }
