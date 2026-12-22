@@ -4,11 +4,11 @@ This build is for OEM GSIs (ColorOS, Realme UI, etc.). SELinux is permissive.
 
 | File | SHA-256 |
 |:--|:--|
-| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `c2f3aa2030843352c75eccc5093a7777439e2212fe08bfb6513f5baf87fcb2b8` |
-| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot.img) - optional | `1931daa0aa4bb60e4074c911307b44989d7aedaeb9472e70942aea6989404134` |
-| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo.img) - optional | `9ad020c2a3145d98f77c5b78b72c219f69ec07c1be7c7ca519789e149a165618` |
-| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/SHA256SUMS.txt) | - |
-| [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1) | - |
+| [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `c2f3aa2030843352c75eccc5093a7777439e2212fe08bfb6513f5baf87fcb2b8` |
+| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/boot.img) - optional | `1931daa0aa4bb60e4074c911307b44989d7aedaeb9472e70942aea6989404134` |
+| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/dtbo.img) - optional | `9ad020c2a3145d98f77c5b78b72c219f69ec07c1be7c7ca519789e149a165618` |
+| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/SHA256SUMS.txt) | - |
+| [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1-Permissive) | - |
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
 
 ## How to install
