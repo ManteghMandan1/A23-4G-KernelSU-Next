@@ -1,0 +1,50 @@
+name: Setup enforcing branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: enforcing
+          fetch-depth: 1
+      - name: Patch enforcing branch
+        run: |
+          python3 - <<'PYEOF'
+          p='security/selinux/selinuxfs.c'
+          s=open(p).read()
+          old='\n\t/* Keep SELinux permissive for OEM/GSI compatibility */\n\tif (new_value)\n\t\tnew_value = 0;\n'
+          assert old in s, 'permissive block not found'
+          s=s.replace(old, '')
+          open(p,'w').write(s)
+
+          p='.github/workflows/build-root.yml'
+          s=open(p).read()
+          s=s.replace('RELEASE_VERSION: V1\n', 'RELEASE_VERSION: V1-Enforcing\n')
+          s=s.replace('    branches:\n      - main\n', '    branches:\n      - enforcing\n')
+          s=s.replace('--localversion="-Mantagh-Mandan-V1"', '--localversion="-Mantagh-Mandan-V1-Enforcing"')
+          s=s.replace('name: Mantegh-Mandan V1\n', 'name: Mantegh-Mandan V1 (Enforcing)\n')
+          s=s.replace('- **One UI:** 4.1 to 9.0 (Android 12 to 17)', '- **Supported ROMs:** One UI 4.1 to 9.0 (Android 12 to 17) and GSIs\n            - **SELinux:** Enforcing')
+          open(p,'w').write(s)
+
+          p='README.md'
+          s=open(p).read()
+          s=s.replace('releases/download/V1/', 'releases/download/V1-Enforcing/')
+          s=s.replace('releases/tag/V1)', 'releases/tag/V1-Enforcing)')
+          s=s.replace('b5cbb14a330b642fb7e710634320244c560110edb598a63e45a55f74e5f2cf05', 'pending')
+          s=s.replace('418ca9b82494ca76422457e9426f85e878eeac5e6a169ab02ee27415390d55bd', 'pending')
+          s=s.replace('b17488c511a3de1427797c867484ae32299bdb4fb3401718ea7fdc274b86a672', 'pending')
+          s=s.replace('## Download\n', '## Download\n\nThis build is for One UI and GSIs. SELinux is enforcing (stock behavior).\n')
+          open(p,'w').write(s)
+          PYEOF
+          git config user.name "Mantegh-Mandan CI"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "selinux: enforcing build for One UI and GSIs [skip ci]"
+          git push origin HEAD:enforcing
