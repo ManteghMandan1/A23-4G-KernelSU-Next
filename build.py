@@ -129,6 +129,7 @@ def build_variant(
         FRAGMENTS_DIR / ("root.config" if enable_root else "nonroot.config"),
         FRAGMENTS_DIR / ("overclock.config" if enable_oc else "balanced.config"),
         FRAGMENTS_DIR / ("thinlto.config" if enable_thinlto else "nolto.config"),
+        FRAGMENTS_DIR / "compat.config",
         *extra_fragments,
     ]
 
@@ -461,7 +462,7 @@ def main() -> int:
             clean=args.clean,
             pack_boot=args.pack_boot,
             pack_dtbo=args.pack_dtbo,
-            pack_ak3=args.ak3,
+            pack_ak3=args.pack_ak3,
             localversion=args.localversion,
         )
         all_artifacts.extend(arts)
