@@ -1,7 +1,7 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 env:
-  RELEASE_VERSION: V1
+  RELEASE_VERSION: V1-Permissive
 
 on:
   workflow_dispatch:
