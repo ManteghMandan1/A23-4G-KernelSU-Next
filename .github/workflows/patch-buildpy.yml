@@ -1,0 +1,30 @@
+name: Patch build.py debug fragment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'EOF'
+          p='build.py'
+          s=open(p).read()
+          old='        FRAGMENTS_DIR / "compat.config",\n'
+          new=old+'        FRAGMENTS_DIR / "debug.config",\n'
+          assert old in s, 'compat line not found'
+          if new not in s:
+              s=s.replace(old,new,1)
+          open(p,'w').write(s)
+          EOF
+          grep -n 'config"' build.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build.py
+          git commit -m "config: include debug fragment in build.py [skip ci]" || true
+          git push
