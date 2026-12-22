@@ -30,6 +30,34 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Restore corrected defconfig and susfs.c
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/ManteghMandan1/A23-4G-KernelSU-Next/7bf596d25c34da2c3bcdc872da7492f656d5c828"
+          curl -fsSL "$BASE/arch/arm64/configs/a23_eur_open_defconfig" -o arch/arm64/configs/a23_eur_open_defconfig
+          curl -fsSL "$BASE/fs/susfs.c" -o fs/susfs.c
+          python3 - <<'PY'
+          p = "arch/arm64/configs/a23_eur_open_defconfig"
+          s = open(p).read()
+          reps = [
+              ("CONFIG_IKCONFIG_PROC=y", "# CONFIG_IKCONFIG_PROC is not set"),
+              ("CONFIG_IKHEADERS=y", "# CONFIG_IKHEADERS is not set"),
+              ("CONFIG_SLUB_DEBUG=y", "# CONFIG_SLUB_DEBUG is not set"),
+              ("CONFIG_F2FS_STAT_FS=y", "# CONFIG_F2FS_STAT_FS is not set"),
+              ("CONFIG_F2FS_STRICT_BUG_ON=y", "# CONFIG_F2FS_STRICT_BUG_ON is not set"),
+              ("CONFIG_F2FS_SEC_BLOCK_OPERATIONS_DEBUG=y", "# CONFIG_F2FS_SEC_BLOCK_OPERATIONS_DEBUG is not set"),
+              ("# CONFIG_NTFS_RW is not set", "CONFIG_NTFS_RW=y"),
+              ("CONFIG_DEBUG_INFO=y", "# CONFIG_DEBUG_INFO is not set"),
+              ("CONFIG_DEBUG_KERNEL=y", "# CONFIG_DEBUG_KERNEL is not set"),
+          ]
+          for a, b in reps:
+              assert s.count(a) == 1, a
+              s = s.replace(a, b)
+          open(p, "w").write(s)
+          PY
+          git apply .ci/studio.patch
+          wc -c arch/arm64/configs/a23_eur_open_defconfig fs/susfs.c
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
