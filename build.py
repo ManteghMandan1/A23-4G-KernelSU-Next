@@ -130,6 +130,7 @@ def build_variant(
         FRAGMENTS_DIR / ("overclock.config" if enable_oc else "balanced.config"),
         FRAGMENTS_DIR / ("thinlto.config" if enable_thinlto else "nolto.config"),
         FRAGMENTS_DIR / "compat.config",
+        FRAGMENTS_DIR / "debug.config",
         *extra_fragments,
     ]
 
