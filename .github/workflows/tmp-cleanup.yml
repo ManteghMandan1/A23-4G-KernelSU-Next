@@ -36,26 +36,14 @@ jobs:
           s = s.replace(old2, new2, 1)
           open(p, 'w').write(s)
           PY
-          cat > /tmp/edit_workflow.py <<'PY'
-          import re
-          p = '.github/workflows/build-root.yml'
-          s = open(p).read()
-          s = re.sub(r'--localversion="[^"]*"', '--localversion="-Mantegh-Mandan"', s)
-          s = s.replace('name: Mantegh-Mandan V1 (Enforcing)', 'name: Mantegh-Mandan (Enforcing)')
-          s = s.replace('name: Mantegh-Mandan V1 (Permissive)', 'name: Mantegh-Mandan (Permissive)')
-          s = s.replace('            - **SUSFS:** v2.4.0 (NON-GKI)\n', '            - **SUSFS:** v2.4.0 (NON-GKI)\n            - **NoMount:** v2.4.0 (built-in)\n')
-          s = s.replace('            - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)\n', '            - **Kernel:** 4.19.325-Mantegh-Mandan\n            - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)\n')
-          open(p, 'w').write(s)
-          PY
           for b in main enforcing permissive; do
             echo "=== $b ==="
             git checkout -B "$b" "origin/$b"
             git checkout 973a32bef -- fs/susfs.c
             test "$(git hash-object fs/susfs.c)" = "71818e5fbc5cc67022222e823e060b13467e2635"
             git rm -q fs/nomount.c fs/nomount.h
-            python3 /tmp/edit_workflow.py
             git add -A
-            git commit -q -m "cleanup: remove SUSFS-Studio code, dead NoMount files, and set kernel version name [skip ci]"
+            git commit -q -m "cleanup: remove SUSFS-Studio code and dead NoMount files [skip ci]"
             git push origin "$b"
             python3 /tmp/fix_nomount.py
             git add fs/nomount/nomount.c
