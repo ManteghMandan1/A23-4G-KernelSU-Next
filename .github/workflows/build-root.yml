@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           LOCALVERSION= python3 build.py --root \
-            --localversion="-Mantagh-Mandan-V1-Permissive" \
+            --localversion="-Mantegh-Mandan" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
             --pack-dtbo \
@@ -90,14 +90,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
-          name: Mantegh-Mandan V1 (Permissive)
+          name: Mantegh-Mandan (Permissive)
           make_latest: true
           body: |
+            - **Kernel:** 4.19.325-Mantegh-Mandan
             - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)
             - **Supported ROMs:** OEM GSIs (ColorOS, Realme UI, etc.)
             - **SELinux:** Permissive
             - **Supported Manager:** KernelSU-Next Manager v3.4.2 (33355)
             - **SUSFS:** v2.4.0 (NON-GKI)
+            - **NoMount:** v2.4.0 (built-in)
           files: |
             dist/Mantegh-Mandan-A23-4G-4.19.325.zip
             dist/boot.img
