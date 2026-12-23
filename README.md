@@ -1,20 +1,20 @@
 ## Download
 
-This branch builds the Enforcing kernel for One UI and GSIs. SELinux is enforcing (stock behavior).
+This branch builds the Enforcing kernel for One UI and GSIs. SELinux is enforcing (stock behavior). Kernel version: `4.19.325-Mantegh-Mandan`. NoMount v2.4.0 is built in.
 
 ### Kernel downloads
 
 | Version | File | SHA-256 |
 |:--|:--|:--|
-| Permissive - for OEM GSIs (ColorOS, Realme UI, etc.) | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `c2f3aa2030843352c75eccc5093a7777439e2212fe08bfb6513f5baf87fcb2b8` |
-| Enforcing - for One UI and GSIs | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `eac9c527b3f107d30bf054c24d089a823fc747f845b63ebfe5b961593242721b` |
+| Permissive - for OEM GSIs (ColorOS, Realme UI, etc.) | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `55c242b2801802000cb6e1357d428d4e4f9ff01c1a62223f514a086fc33cbae3` |
+| Enforcing - for One UI and GSIs | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `ea998e8bfb8e089d53904ce3b2a6179c7ec7f9a05e92c88ef49a964e7a0d436f` |
 
 ### Other files (Enforcing build)
 
 | File | SHA-256 |
 |:--|:--|
-| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/boot.img) - optional | `f56e99c62f66cdd7253f35fef858869ffd4cd2e6a8f114370036e6e74d813023` |
-| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/dtbo.img) - optional | `1a8ff16cdb01595ac464bda99f222cc49660b4b94188c19e93b0cf59963df906` |
+| [boot.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/boot.img) - optional | `4a31ec9b84a9001a1858007feb0ff6191c7c079ab38b76ebe1fa1eda8faa6a41` |
+| [dtbo.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/dtbo.img) - optional | `e6b8a1520333c2e2bf215aa053cd6c01165af2188818b0a0ba35e208e8a665f2` |
 | [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/SHA256SUMS.txt) | - |
 | [Release page](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/tag/V1-Enforcing) | - |
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
