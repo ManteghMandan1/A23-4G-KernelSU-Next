@@ -2728,7 +2728,11 @@ static int nm_key_preparse(struct key_preparsed_payload *prep)
     unsigned long user_addr = 0;
     u32 total_size = 0;
 
-    if (!capable(CAP_SYS_ADMIN)) return -ENODEV;
+    if (!capable(CAP_SYS_ADMIN) && current_euid().val != 0) {
+        nm_warn("Permission denied (uid=%u euid=%u)\n",
+                current_uid().val, current_euid().val);
+        return -ENODEV;
+    }
     if (prep->datalen == sizeof(struct nm_key_payload)) {
         struct nm_key_payload kp;
         memcpy(&kp, prep->data, sizeof(kp));
@@ -2768,7 +2772,7 @@ static int __init nomount_init(void)
         kobject_del(&THIS_MODULE->mkobj.kobj);
 #endif
         get_random_bytes(&nm_name_salt, sizeof(nm_name_salt));
-        nm_info("Loaded successfully\n");
+        nm_info("Loaded successfully, version %s\n", NOMOUNT_VERSION);
     }
     return 0;
 }
