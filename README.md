@@ -1,12 +1,13 @@
 Kernel version: `4.19.325-Mantegh-Mandan`  
-NoMount: v2.4.0 (built-in)
+SELinux: Dynamic (follows ROM ramdisk — Enforcing or Permissive)  
+NoMount: v2.4.0 (built-in, root variant only)
 
 ### Kernel downloads
 
-| Version | File | SHA-256 |
+| Variant | File | Notes |
 |:--|:--|:--|
-| Permissive - for OEM GSIs (ColorOS, Realme UI, etc.) | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Permissive/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `55c242b2801802000cb6e1357d428d4e4f9ff01c1a62223f514a086fc33cbae3` |
-| Enforcing - for One UI and GSIs | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1-Enforcing/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | `ea998e8bfb8e089d53904ce3b2a6179c7ec7f9a05e92c88ef49a964e7a0d436f` |
+| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325.zip) - flashable kernel zip (TWRP) | Rooted; SELinux follows ROM ramdisk |
+| nonroot — Clean stock (no root) | Included in the same release zip set | No KSU; SELinux follows ROM ramdisk |
 
 ### Other files
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
@@ -31,7 +32,7 @@ No data wipe is needed. The zip only replaces the kernel inside the `boot` parti
 
 Optional: to flash `boot.img` instead, use **Install** > **Install Image**, select `boot.img`, then pick the **Boot** partition. Flash `dtbo.img` only if you want the DTBO changes; back up `dtbo` first.
 
-### Step 3 - Install KernelSU-Next Manager
+### Step 3 - Install KernelSU-Next Manager (root variant only)
 
 1. Download and install [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk).
 2. Open the Manager. It should show **Working**.

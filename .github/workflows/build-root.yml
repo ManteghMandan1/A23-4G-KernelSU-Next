@@ -1,10 +1,19 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 env:
-  RELEASE_VERSION: V1-Enforcing
+  RELEASE_VERSION: V1
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Upload to GitHub Release"
+        type: boolean
+        default: true
+      release_tag:
+        description: "Custom release tag (leave empty for auto)"
+        type: string
+        default: ""
   push:
     branches:
       - main
@@ -19,9 +28,32 @@ permissions:
   contents: write
 
 jobs:
+  prepare-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      tag: ${{ steps.set-tag.outputs.tag }}
+    steps:
+      - name: Compute build matrix
+        id: set-matrix
+        run: |
+          echo 'matrix={"variant":["root","nonroot"]}' >> "$GITHUB_OUTPUT"
+      - name: Compute release tag
+        id: set-tag
+        run: |
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ env.RELEASE_VERSION }}" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: prepare-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare-matrix.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,10 +86,16 @@ jobs:
       - name: Clone AnyKernel3
         run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
 
-      - name: Build kernel (root / KernelSU-Next + SUSFS)
+      - name: Build kernel (${{ matrix.variant }})
         run: |
           set -o pipefail
-          LOCALVERSION= python3 build.py --root \
+          ARGS=""
+          if [ "${{ matrix.variant }}" = "root" ]; then
+            ARGS="--root"
+          else
+            ARGS="--nonroot"
+          fi
+          LOCALVERSION= python3 build.py $ARGS \
             --localversion="-Mantegh-Mandan" \
             --clang-dir "${{ github.workspace }}/neutron-clang" \
             --pack-boot \
@@ -65,43 +103,61 @@ jobs:
             --ak3 \
             --clean 2>&1 | tee build.log
 
-      - name: Create checksums
-        if: success()
-        run: |
-          cd dist
-          sha256sum Mantegh-Mandan-A23-4G-4.19.325.zip boot.img dtbo.img > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Upload artifacts
-        if: success()
+      - name: Upload build artifacts (${{ matrix.variant }})
         uses: actions/upload-artifact@v4
         with:
-          name: Mantegh-Mandan-A23-4G-4.19.325-KernelSU-Next-${{ env.RELEASE_VERSION }}
-          if-no-files-found: error
+          name: Mantegh-Mandan-${{ matrix.variant }}
           path: |
             dist/Mantegh-Mandan-A23-4G-4.19.325.zip
             dist/boot.img
             dist/dtbo.img
             dist/SHA256SUMS.txt
             build.log
+          if-no-files-found: error
 
-      - name: Publish release
-        if: success()
+  release:
+    needs: [prepare-matrix, build]
+    if: ${{ inputs.publish_release != false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all variant artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: raw-artifacts
+
+      - name: Assemble single release directory
+        run: |
+          mkdir -p release-files
+          find raw-artifacts -name "Mantegh-Mandan-A23-4G-4.19.325.zip" -exec cp {} release-files/ \;
+          for pref in Mantegh-Mandan-root Mantegh-Mandan-nonroot; do
+            if [ -f "raw-artifacts/${pref}/boot.img" ]; then
+              cp "raw-artifacts/${pref}/boot.img" release-files/boot.img
+              cp "raw-artifacts/${pref}/dtbo.img" release-files/dtbo.img
+              break
+            fi
+          done
+          cd release-files
+          sha256sum boot.img dtbo.img Mantegh-Mandan-A23-4G-4.19.325.zip > SHA256SUMS.txt 2>/dev/null || true
+          cat SHA256SUMS.txt || true
+
+      - name: Publish single GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.RELEASE_VERSION }}
-          name: Mantegh-Mandan (Enforcing)
+          tag_name: ${{ needs.prepare-matrix.outputs.tag }}
+          name: Mantegh-Mandan Kernel (root + nonroot)
           make_latest: true
           body: |
             - **Kernel:** 4.19.325-Mantegh-Mandan
-            - **Supported devices:** Galaxy A23 4G (SM-A235F, SM-A235M, SM-A235N)
-            - **Supported ROMs:** One UI 4.1 to 9.0 (Android 12 to 17) and GSIs
-            - **SELinux:** Enforcing
-            - **Supported Manager:** KernelSU-Next Manager v3.4.2 (33355)
-            - **SUSFS:** v2.4.0 (NON-GKI)
-            - **NoMount:** v2.4.0 (built-in)
+            - **SELinux:** Dynamic (follows ROM ramdisk — Enforcing or Permissive)
+            - **Manager:** KernelSU-Next v3.4.2 (33355) — https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk
+            - **SUSFS:** v2.4.0 (root variant only)
+            - **NoMount:** v2.4.0 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.0/NoMount-v2.4.0-release-875.zip
+
+            ### Included Variants
+            - `root` — KernelSU-Next + SUSFS + NoMount (rooted, follows ROM SELinux)
+            - `nonroot` — Clean stock (no root, follows ROM SELinux)
           files: |
-            dist/Mantegh-Mandan-A23-4G-4.19.325.zip
-            dist/boot.img
-            dist/dtbo.img
-            dist/SHA256SUMS.txt
+            release-files/boot.img
+            release-files/dtbo.img
+            release-files/Mantegh-Mandan-A23-4G-4.19.325.zip
+            release-files/SHA256SUMS.txt
