@@ -4,10 +4,10 @@ NoMount: v2.4.0 (built-in, root variant only)
 
 ### Kernel downloads
 
-| Variant | File | Notes |
-|:--|:--|:--|
-| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-root.zip) - flashable kernel zip (TWRP) | Rooted; SELinux follows ROM ramdisk |
-| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) - flashable kernel zip (TWRP) | No KSU; SELinux follows ROM ramdisk |
+| Variant | File | SHA-256 | Notes |
+|:--|:--|:--|:--|
+| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-root.zip) | `9fb796ee1ee0fd15349b27ebd0d07152c294eb7cd5d482bd635dcc71eb7bd7cc` | Rooted; SELinux follows ROM ramdisk |
+| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) | `237c6577b74610b40017ebbf6264291b826f0c2f89029ba798d807473b256d05` | No KSU; SELinux follows ROM ramdisk |
 
 ### Other files
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
@@ -16,7 +16,7 @@ NoMount: v2.4.0 (built-in, root variant only)
 
 ### Step 1 - Backup the boot partition
 
-1. Copy the desired zip (`Mantegh-Mandan-A23-4G-4.19.325-root.zip` or `Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip`) to the phone.
+1. Copy the variant zip (e.g. `Mantegh-Mandan-A23-4G-4.19.325-root.zip`) to the phone.
 2. Reboot to TWRP (Power + Volume Up).
 3. Go to **Backup**, select **Boot** (and **DTBO** if you plan to flash `dtbo.img`), and swipe to back up.
 4. Copy the backup folder to a PC or cloud storage.
@@ -24,7 +24,7 @@ NoMount: v2.4.0 (built-in, root variant only)
 ### Step 2 - Flash the kernel
 
 1. Reboot to TWRP.
-2. Tap **Install**, select the zip, then swipe to confirm.
+2. Tap **Install**, select the variant zip (e.g. `Mantegh-Mandan-A23-4G-4.19.325-root.zip`), then swipe to confirm.
 3. Read the output. If the device check fails, stop.
 4. Tap **Reboot System**. The first boot can take a few minutes.
 
