@@ -102,13 +102,15 @@ jobs:
             --pack-dtbo \
             --ak3 \
             --clean 2>&1 | tee build.log
+          # Rename zip to include variant name (avoid collision in release)
+          mv dist/Mantegh-Mandan-A23-4G-4.19.325.zip dist/Mantegh-Mandan-A23-4G-4.19.325-${{ matrix.variant }}.zip
 
       - name: Upload build artifacts (${{ matrix.variant }})
         uses: actions/upload-artifact@v4
         with:
           name: Mantegh-Mandan-${{ matrix.variant }}
           path: |
-            dist/Mantegh-Mandan-A23-4G-4.19.325.zip
+            dist/Mantegh-Mandan-A23-4G-4.19.325-${{ matrix.variant }}.zip
             dist/boot.img
             dist/dtbo.img
             dist/SHA256SUMS.txt
@@ -128,7 +130,7 @@ jobs:
       - name: Assemble single release directory
         run: |
           mkdir -p release-files
-          find raw-artifacts -name "Mantegh-Mandan-A23-4G-4.19.325.zip" -exec cp {} release-files/ \;
+          find raw-artifacts -name "Mantegh-Mandan-A23-4G-4.19.325-*.zip" -exec cp {} release-files/ \;
           for pref in Mantegh-Mandan-root Mantegh-Mandan-nonroot; do
             if [ -f "raw-artifacts/${pref}/boot.img" ]; then
               cp "raw-artifacts/${pref}/boot.img" release-files/boot.img
@@ -137,7 +139,7 @@ jobs:
             fi
           done
           cd release-files
-          sha256sum boot.img dtbo.img Mantegh-Mandan-A23-4G-4.19.325.zip > SHA256SUMS.txt 2>/dev/null || true
+          sha256sum boot.img dtbo.img Mantegh-Mandan-A23-4G-4.19.325-*.zip > SHA256SUMS.txt 2>/dev/null || true
           cat SHA256SUMS.txt || true
 
       - name: Publish single GitHub Release
@@ -159,5 +161,5 @@ jobs:
           files: |
             release-files/boot.img
             release-files/dtbo.img
-            release-files/Mantegh-Mandan-A23-4G-4.19.325.zip
+            release-files/Mantegh-Mandan-A23-4G-4.19.325-*.zip
             release-files/SHA256SUMS.txt
