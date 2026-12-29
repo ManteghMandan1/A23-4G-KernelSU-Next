@@ -15,6 +15,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_identity.h"
 #include "manager/throne_tracker.h"
+#include "compat/kernel_compat.h"
 
 static DEFINE_MUTEX(throne_tracker_mutex);
 
@@ -26,6 +27,7 @@ static char cached_manager_apk_path[DATA_PATH_LEN];
 static char manager_pkg[KSU_MAX_PACKAGE_NAME];
 
 #define SYSTEM_PACKAGES_LIST_PATH "/data/system/packages.list"
+#define KSU_MANAGER_CACHE_PATH "/data/adb/ksu/.manager_cache"
 
 struct uid_data {
 	struct list_head list;
@@ -59,11 +61,17 @@ static void crown_manager(const char *apk, struct list_head *uid_data)
 	target_pkg = pkg;
 #endif
 
+	/*
+	 * Remember the verified package name even if packages.list does not list
+	 * it yet (early boot or a list that is being rewritten). Later scans can
+	 * then find its uid without scanning /data/app again.
+	 */
+	strscpy(manager_pkg, target_pkg, sizeof(manager_pkg));
+
 	list_for_each_entry (np, list, list) {
 		if (strncmp(np->package, target_pkg, KSU_MAX_PACKAGE_NAME) == 0) {
 			pr_info("Crowning manager: %s(uid=%d)\n", target_pkg, np->uid);
 			ksu_debug_log("crown: %s uid=%d", target_pkg, np->uid);
-			strscpy(manager_pkg, target_pkg, sizeof(manager_pkg));
 			ksu_set_manager_appid(np->uid);
 			break;
 		}
@@ -160,7 +168,6 @@ FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name,
 		if ((namelen == 8) && (strncmp(name, "base.apk", namelen) == 0)) {
 			if (maybe_manager_apk_dir(my_ctx->parent_dir)) {
 				snprintf((char *)my_ctx->private_data, DATA_PATH_LEN, "%s/%.*s", my_ctx->parent_dir, namelen, name);
-				strcpy(cached_manager_apk_path, (char *)my_ctx->private_data);
 			}
 			return FILLDIR_ACTOR_STOP;
 		}
@@ -228,8 +235,12 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 			if (unlikely(!is_manager))
 				goto skip_iterate;
 
+			/* Cache only the verified Manager APK, never a candidate. */
+			strscpy(cached_manager_apk_path, candidate_path,
+				sizeof(cached_manager_apk_path));
 			stop = 1;
 			crown_manager(candidate_path, uid_data);
+			save_manager_cache(candidate_path);
 
 		skip_iterate:
 			list_del(&pos->list);
@@ -245,6 +256,110 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 			kfree(pos);
 		}
 	}
+}
+
+/*
+ * Persistent cache for the Manager APK path. Stored on disk so the kernel
+ * does not have to scan /data/app on every boot. The cached path is still
+ * verified (APK existence + signature) before use.
+ */
+static bool load_manager_cache(void)
+{
+	struct file *fp;
+	char buf[DATA_PATH_LEN];
+	loff_t pos = 0;
+	ssize_t n;
+	const struct cred *saved;
+	bool result = false;
+
+	saved = override_creds(ksu_cred);
+	fp = filp_open(KSU_MANAGER_CACHE_PATH, O_RDONLY, 0);
+	if (IS_ERR(fp)) {
+		revert_creds(saved);
+		return false;
+	}
+
+	n = kernel_read(fp, buf, sizeof(buf) - 1, &pos);
+	filp_close(fp, 0);
+
+	if (n <= 0) {
+		revert_creds(saved);
+		return false;
+	}
+
+	buf[n] = '\0';
+	if (n > 0 && buf[n - 1] == '\n')
+		buf[n - 1] = '\0';
+
+	if (!buf[0]) {
+		revert_creds(saved);
+		return false;
+	}
+
+	struct path p;
+	if (kern_path(buf, 0, &p) != 0) {
+		revert_creds(saved);
+		return false;
+	}
+	path_put(&p);
+
+	if (!is_manager_apk(buf)) {
+		revert_creds(saved);
+		return false;
+	}
+
+	strscpy(cached_manager_apk_path, buf, sizeof(cached_manager_apk_path));
+
+	char pkg[KSU_MAX_PACKAGE_NAME];
+	if (get_pkg_from_apk_dir_path(pkg, buf) == 0)
+		strscpy(manager_pkg, pkg, sizeof(manager_pkg));
+
+	pr_info("manager cache loaded: %s\n", cached_manager_apk_path);
+	result = true;
+	revert_creds(saved);
+	return result;
+}
+
+static void save_manager_cache(const char *path)
+{
+	const struct cred *saved;
+	struct file *fp;
+	loff_t pos = 0;
+	size_t len;
+
+	saved = override_creds(ksu_cred);
+	fp = filp_open(KSU_MANAGER_CACHE_PATH, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (IS_ERR(fp)) {
+		revert_creds(saved);
+		return;
+	}
+
+	len = strlen(path);
+	if (ksu_kernel_write_compat(fp, path, len, &pos) != (ssize_t)len)
+		pr_err("save_manager_cache write failed\n");
+	ksu_kernel_write_compat(fp, "\n", 1, &pos);
+
+	filp_close(fp, 0);
+	revert_creds(saved);
+	pr_info("manager cache saved: %s\n", path);
+}
+
+static void invalidate_manager_cache(void)
+{
+	const struct cred *saved;
+	struct path p;
+
+	saved = override_creds(ksu_cred);
+	if (kern_path(KSU_MANAGER_CACHE_PATH, LOOKUP_FOLLOW, &p) == 0) {
+		if (!d_is_dir(p.dentry) && !IS_ROOT(p.dentry) &&
+		    d_inode(p.dentry) && d_inode(p.dentry->d_parent))
+			vfs_unlink(d_inode(p.dentry->d_parent), p.dentry, NULL);
+		path_put(&p);
+	}
+	revert_creds(saved);
+
+	cached_manager_apk_path[0] = 0;
+	manager_pkg[0] = '\0';
 }
 
 static bool is_uid_exist(uid_t uid, char *package, void *data)
@@ -268,6 +383,9 @@ void track_throne(bool prune_only)
 	ksu_debug_log("throne: enter prune=%d", prune_only);
 	mutex_lock(&throne_tracker_mutex);
 	const struct cred *old_cred = override_creds(ksu_cred);
+	// Load persistent cache on first call after boot
+	if (!cached_manager_apk_path[0])
+		load_manager_cache();
 	struct file *fp = filp_open(SYSTEM_PACKAGES_LIST_PATH, O_RDONLY, 0);
 	if (IS_ERR(fp)) {
 		pr_err("%s: open " SYSTEM_PACKAGES_LIST_PATH " failed: %ld\n", __func__,
@@ -277,6 +395,7 @@ void track_throne(bool prune_only)
 
 	struct list_head uid_list;
 	INIT_LIST_HEAD(&uid_list);
+	loff_t file_size = i_size_read(file_inode(fp));
 
 	char chr = 0;
 	loff_t pos = 0;
@@ -314,7 +433,7 @@ void track_throne(bool prune_only)
 		u32 res;
 		if (kstrtou32(uid, 10, &res)) {
 			kfree(data);
-			pr_err("update_uid: uid parse err\n");
+			pr_err("uid parse err\n");
 			break;
 		}
 		data->uid = res;
@@ -324,6 +443,15 @@ void track_throne(bool prune_only)
 		line_start = pos;
 	}
 	filp_close(fp, 0);
+
+	bool packages_complete = (pos >= file_size);
+
+	if (list_empty(&uid_list)) {
+		pr_err("%s: empty or unreadable packages.list, skip update\n",
+		       __func__);
+		ksu_debug_log("throne: packages.list empty, skip");
+		goto out;
+	}
 
 	// now update uid list
 	struct uid_data *np;
@@ -353,11 +481,31 @@ void track_throne(bool prune_only)
 		      manager_package_uid, ksu_is_manager_appid_valid());
 
 	if (manager_package_uid == KSU_INVALID_APPID) {
-		cached_manager_apk_path[0] = 0;
+		/*
+		 * packages.list can be read while it is incomplete or stale. If the
+		 * verified Manager APK is still on disk, keep the crown instead of
+		 * dropping it until the next scan.
+		 */
+		if (ksu_is_manager_appid_valid() && cached_manager_apk_path[0]) {
+			struct path p;
+			if (kern_path(cached_manager_apk_path, 0, &p) == 0) {
+				path_put(&p);
+				pr_info("manager missing from packages.list but apk present, keep it\n");
+				ksu_debug_log("throne: keep crown, apk present");
+				goto prune;
+			}
+		}
+		if (!packages_complete) {
+			pr_info("packages.list read incomplete, skip manager update\n");
+			ksu_debug_log("throne: packages.list incomplete, skip");
+			goto out;
+		}
+		invalidate_manager_cache();
 		if (ksu_is_manager_appid_valid()) {
 			pr_info("manager is uninstalled, invalidate it!\n");
+			ksu_debug_log("throne: invalidate manager uid");
 			ksu_invalidate_manager_uid();
-			goto prune;
+			/* Do not stop here: find a replacement in this pass. */
 		}
 #ifndef KSU_MANAGER_PACKAGE
 		// Unpinned: package name unknown; rescan to find it
@@ -369,7 +517,7 @@ void track_throne(bool prune_only)
 		} else if (unlikely(np->uid != ksu_get_manager_appid())) {
 			// this should not happen in normal android system
 			pr_info("manager uid changed, invalidate it!\n");
-			cached_manager_apk_path[0] = 0;
+			invalidate_manager_cache();
 			ksu_invalidate_manager_uid();
 			need_rescan = true;
 		} else {
@@ -379,17 +527,24 @@ void track_throne(bool prune_only)
 	}
 
 	if (need_rescan) {
-		// If the apk path still exists, the verification result won't be changed
-		if (cached_manager_apk_path[0]) {
+		/*
+		 * Fast path: the verified Manager APK is known and still on disk,
+		 * and its package is in packages.list. Crown from the cached path
+		 * instead of scanning all of /data/app again.
+		 */
+		if (manager_pkg[0] && cached_manager_apk_path[0] &&
+		    manager_package_uid != KSU_INVALID_APPID) {
 			struct path p;
-			int ret = kern_path(cached_manager_apk_path, 0, &p);
-			if (ret == 0) {
-				// skip search
-				pr_info("manager apk path unchanged, skip search!\n");
+			if (kern_path(cached_manager_apk_path, 0, &p) == 0) {
 				path_put(&p);
-				goto prune;
-			} else if (ret != -ENOENT) {
-				pr_err("stat cached manager path failed: %d (path=%s)\n", ret, cached_manager_apk_path);
+				crown_manager(cached_manager_apk_path, &uid_list);
+				if (ksu_is_manager_appid_valid()) {
+					ksu_debug_log("throne: crowned from cache appid=%d",
+						      ksu_get_manager_appid());
+					goto prune;
+				}
+			} else {
+				invalidate_manager_cache();
 			}
 		}
 #ifdef KSU_MANAGER_PACKAGE
@@ -405,6 +560,11 @@ void track_throne(bool prune_only)
 	}
 
 prune:
+	if (!packages_complete) {
+		pr_err("%s: packages.list read incomplete, skip prune\n",
+		       __func__);
+		goto out;
+	}
 	// then prune the allowlist
 	ksu_prune_allowlist(is_uid_exist, &uid_list);
 out:
