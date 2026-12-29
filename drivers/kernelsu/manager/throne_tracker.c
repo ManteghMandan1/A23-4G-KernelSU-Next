@@ -113,6 +113,8 @@ struct my_dir_context {
 
 extern bool is_manager_apk(char *path);
 
+static void save_manager_cache(const char *path);
+
 static bool maybe_manager_apk_dir(const char *path)
 {
 #ifdef KSU_MANAGER_PACKAGE
@@ -433,7 +435,7 @@ void track_throne(bool prune_only)
 		u32 res;
 		if (kstrtou32(uid, 10, &res)) {
 			kfree(data);
-			pr_err("uid parse err\n");
+			pr_err("update_uid: uid parse err\n");
 			break;
 		}
 		data->uid = res;
