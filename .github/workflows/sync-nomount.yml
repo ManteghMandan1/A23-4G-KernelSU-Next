@@ -1,0 +1,30 @@
+name: sync nomount
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update NoMount to v2.4.1
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/maxsteeel/nomount/v2.4.1/kernel/src"
+          for f in nomount.c nomount.h Kconfig Makefile; do
+            curl -fsSL "$base/$f" -o "fs/nomount/$f"
+          done
+          sed -i 's/^NoMount: v2\.4\.0 (built-in, root variant only)/NoMount: v2.4.1 (built-in, root variant only)/' README.md
+          sed -i 's|- \*\*NoMount:\*\* v2\.4\.0 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.0/NoMount-v2.4.0-release-875.zip|- **NoMount:** v2.4.1 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.1/NoMount-v2.4.1-release-900.zip|' .github/workflows/build-root.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fs/nomount README.md .github/workflows/build-root.yml
+          git diff --cached --stat
+          git commit -m "feat: update NoMount to v2.4.1 [skip ci]"
+          git push
