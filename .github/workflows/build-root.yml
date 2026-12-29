@@ -153,7 +153,7 @@ jobs:
             - **SELinux:** Dynamic (follows ROM ramdisk — Enforcing or Permissive)
             - **Manager:** KernelSU-Next v3.4.2 (33355) — https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk
             - **SUSFS:** v2.4.0 (root variant only)
-            - **NoMount:** v2.4.0 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.0/NoMount-v2.4.0-release-875.zip
+            - **NoMount:** v2.4.1 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.1/NoMount-v2.4.1-release-900.zip
 
             ### Included Variants
             - `root` — KernelSU-Next + SUSFS + NoMount (rooted, follows ROM SELinux)
