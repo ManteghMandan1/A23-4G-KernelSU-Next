@@ -1,6 +1,6 @@
 Kernel version: `4.19.325-Mantegh-Mandan`  
 SELinux: Dynamic (follows ROM ramdisk — Enforcing or Permissive)  
-NoMount: v2.4.0 (built-in, root variant only)
+NoMount: v2.4.1 (built-in, root variant only)
 
 ### Kernel downloads
 
