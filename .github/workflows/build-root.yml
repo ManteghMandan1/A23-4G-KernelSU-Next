@@ -106,8 +106,10 @@ jobs:
             --pack-dtbo \
             --ak3 \
             --clean 2>&1 | tee build.log
-          # Rename zip to include variant name (avoid collision in release)
+          # Rename zip and image files to include variant name (avoid collision in release)
           mv dist/Mantegh-Mandan-A23-4G-4.19.325.zip dist/Mantegh-Mandan-A23-4G-4.19.325-${{ matrix.variant }}.zip
+          mv dist/boot.img dist/boot-${{ matrix.variant }}.img
+          mv dist/dtbo.img dist/dtbo-${{ matrix.variant }}.img
 
       - name: Upload build artifacts (${{ matrix.variant }})
         uses: actions/upload-artifact@v4
@@ -115,8 +117,8 @@ jobs:
           name: Mantegh-Mandan-${{ matrix.variant }}
           path: |
             dist/Mantegh-Mandan-A23-4G-4.19.325-${{ matrix.variant }}.zip
-            dist/boot.img
-            dist/dtbo.img
+            dist/boot-${{ matrix.variant }}.img
+            dist/dtbo-${{ matrix.variant }}.img
             dist/SHA256SUMS.txt
             build.log
           if-no-files-found: error
@@ -135,15 +137,12 @@ jobs:
         run: |
           mkdir -p release-files
           find raw-artifacts -name "Mantegh-Mandan-A23-4G-4.19.325-*.zip" -exec cp {} release-files/ \;
-          for pref in Mantegh-Mandan-root Mantegh-Mandan-nonroot; do
-            if [ -f "raw-artifacts/${pref}/boot.img" ]; then
-              cp "raw-artifacts/${pref}/boot.img" release-files/boot.img
-              cp "raw-artifacts/${pref}/dtbo.img" release-files/dtbo.img
-              break
-            fi
-          done
+          if [ -f raw-artifacts/Mantegh-Mandan-root/boot-root.img ]; then
+            cp raw-artifacts/Mantegh-Mandan-root/boot-root.img release-files/boot-root.img
+            cp raw-artifacts/Mantegh-Mandan-root/dtbo-root.img release-files/dtbo-root.img
+          fi
           cd release-files
-          sha256sum boot.img dtbo.img Mantegh-Mandan-A23-4G-4.19.325-*.zip > SHA256SUMS.txt 2>/dev/null || true
+          sha256sum boot-root.img dtbo-root.img Mantegh-Mandan-A23-4G-4.19.325-*.zip > SHA256SUMS.txt 2>/dev/null || true
           cat SHA256SUMS.txt || true
 
       - name: Publish single GitHub Release
@@ -163,7 +162,7 @@ jobs:
             - `root` — KernelSU-Next + SUSFS + NoMount (rooted, follows ROM SELinux)
             - `nonroot` — Clean stock (no root, follows ROM SELinux)
           files: |
-            release-files/boot.img
-            release-files/dtbo.img
+            release-files/boot-root.img
+            release-files/dtbo-root.img
             release-files/Mantegh-Mandan-A23-4G-4.19.325-*.zip
             release-files/SHA256SUMS.txt
