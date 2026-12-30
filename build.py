@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ProjectZesT Kernel Builder for Samsung Galaxy A23 (SM-A235F/M/N - sm6225 / khaje)
+Mantegh-Mandan Kernel Builder (KernelSU-Next + SUSFS + NoMount) for Samsung Galaxy A23 (SM-A235F/M/N - sm6225 / khaje)
 
 Examples:
   python3 build.py --root --pack-boot
@@ -110,7 +110,7 @@ def build_variant(
 ) -> list[Path]:
     print("\n" + "=" * 68)
     print(f" Building Mantegh-Mandan [{variant_name}] for {device}")
-    print(f"   Root (ReSukiSU + SUSFS) : {enable_root}")
+    print(f"   Root (KernelSU-Next + SUSFS + NoMount) : {enable_root}")
     print(f"   Overclock        : {enable_oc}")
     print(f"   ThinLTO          : {enable_thinlto}")
     print("=" * 68, flush=True)
@@ -404,7 +404,7 @@ def parse_args() -> argparse.Namespace:
         description="Kernel builder for Galaxy A23 4G (SM-A235F / sm6225) - Mantegh-Mandan"
     )
     mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--root", action="store_true", help="Build root variant (ReSukiSU + SUSFS)")
+    mode.add_argument("--root", action="store_true", help="Build root variant (KernelSU-Next + SUSFS + NoMount)")
     mode.add_argument("--nonroot", action="store_true", help="Build Non-Root variant (clean stock SELinux)")
     mode.add_argument(
         "--all",
@@ -429,6 +429,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    # Apply the Android 17 init.rc injection fix idempotently before building.
+    fix_script = KERNEL_DIR / "tools" / "fix_a17_initrc.py"
+    if fix_script.is_file():
+        run([sys.executable, str(fix_script)])
+
     args = parse_args()
     clang_dir = ensure_neutron_clang(Path(args.clang_dir).resolve())
     out_dir = Path(args.out_dir).resolve()

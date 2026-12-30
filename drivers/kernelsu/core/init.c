@@ -113,6 +113,11 @@ void ksu_debug_log(const char *fmt, ...)
 	va_end(args);
 	line[len++] = '\n';
 
+#ifdef CONFIG_KSU_DEBUG
+	/* In debug builds also mirror the ring to dmesg. */
+	pr_info("KernelSU debug: %s", line);
+#endif
+
 	spin_lock_irqsave(&ksu_debug_lock, flags);
 	/* Keep complete recent lines: boot exec traffic must not fill the log. */
 	while (ksu_debug_len + len >= sizeof(ksu_debug_buf)) {

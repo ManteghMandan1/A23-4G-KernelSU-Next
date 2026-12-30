@@ -353,9 +353,17 @@ static void invalidate_manager_cache(void)
 
 	saved = override_creds(ksu_cred);
 	if (kern_path(KSU_MANAGER_CACHE_PATH, LOOKUP_FOLLOW, &p) == 0) {
+		struct inode *dir = d_inode(p.dentry->d_parent);
 		if (!d_is_dir(p.dentry) && !IS_ROOT(p.dentry) &&
-		    d_inode(p.dentry) && d_inode(p.dentry->d_parent))
-			vfs_unlink(d_inode(p.dentry->d_parent), p.dentry, NULL);
+		    d_inode(p.dentry) && dir) {
+			/*
+			 * Use the standard locked unlink path so VFS and the SELinux
+			 * inode_unlink hook run on the cache file.
+			 */
+			inode_lock_nested(dir, I_MUTEX_PARENT);
+			vfs_unlink(dir, p.dentry, NULL);
+			inode_unlock(dir);
+		}
 		path_put(&p);
 	}
 	revert_creds(saved);

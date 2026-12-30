@@ -509,12 +509,14 @@ static ssize_t read_proxy(struct file *file, char __user *buf, size_t count,
 		goto append_module_rc;
 
 	ret = orig_read(file, buf, count, pos);
-	if (ret != 0) {
+	if (ret < 0 || ksu_rc_pos >= ksu_rc_len) {
 		return ret;
 	}
-	if (ksu_rc_pos >= ksu_rc_len && module_rc_pos >= (ssize_t)module_rc_len) {
+	// init may read the whole file in one go and stop there, so append
+	// as soon as the file is at EOF and the buffer has room left.
+	if (ret > 0 && (*pos < i_size_read(file_inode(file)) ||
+			(size_t)ret >= count))
 		return ret;
-	}
 	pr_info("read_proxy: orig read finished, start append rc\n");
 
 append_ksu_rc:
@@ -532,6 +534,7 @@ append_ksu_rc:
 		ksu_rc_pos += append_count;
 		if (ksu_rc_pos == ksu_rc_len) {
 			pr_info("read_proxy: append done\n");
+			ksu_debug_log("init_rc: read_proxy appended rc");
 		}
 		ret += append_count;
 	}
@@ -571,12 +574,14 @@ static ssize_t read_iter_proxy(struct kiocb *iocb, struct iov_iter *to)
 		goto append_module_rc;
 
 	ret = orig_read_iter(iocb, to);
-	if (ret != 0) {
+	if (ret < 0 || ksu_rc_pos >= ksu_rc_len) {
 		return ret;
 	}
-	if (ksu_rc_pos >= ksu_rc_len && module_rc_pos >= (ssize_t)module_rc_len) {
+	// init may read the whole file in one go and stop there, so append
+	// as soon as the file is at EOF and the buffer has room left.
+	if (ret > 0 && (iocb->ki_pos < i_size_read(file_inode(iocb->ki_filp)) ||
+			!iov_iter_count(to)))
 		return ret;
-	}
 	pr_info("read_iter_proxy: orig read finished, start append rc\n");
 
 append_ksu_rc:
@@ -594,6 +599,7 @@ append_ksu_rc:
 		ksu_rc_pos += append_count;
 		if (ksu_rc_pos == ksu_rc_len) {
 			pr_info("read_iter_proxy: append done\n");
+			ksu_debug_log("init_rc: read_iter_proxy appended rc");
 		}
 		ret += append_count;
 	}
@@ -690,6 +696,9 @@ static void ksu_apply_init_rc_proxy(struct file *file)
 
     pr_info("read init.rc, comm: %s, rc_count: %zu, module_rc: %zu\n", current->comm,
             ksu_rc_len, module_rc_len);
+    ksu_debug_log("init_rc: hook comm=%s read=%d read_iter=%d rc=%zu",
+                  current->comm, !!file->f_op->read, !!file->f_op->read_iter,
+                  ksu_rc_len);
 
     // Now we need to proxy the read and modify the result!
     // But, we can not modify the file_operations directly, because it's in read-only memory.
@@ -1093,6 +1102,7 @@ static noinline void ksu_common_newfstat_ret(unsigned int fd_int, void **statbuf
 	}
 
 	new_size = size + ksu_rc_len + module_rc_len;
+	ksu_debug_log("init_rc: %s size %ld -> %ld", syscall_name, size, new_size);
 	pr_info("%s: adding ksu_rc_len: %ld -> %ld \n", syscall_name, size, new_size);
 		
 	if (!copy_to_user(st_size_ptr, &new_size, len))
@@ -1105,7 +1115,7 @@ static noinline void ksu_common_newfstat_ret(unsigned int fd_int, void **statbuf
 
 void ksu_handle_newfstat_ret(unsigned int *fd, struct stat __user **statbuf_ptr)
 {
-	if (likely(!ksu_vfs_read_hook))
+	if (likely(!ksu_init_rc_hook))
 		return;
 
 	ksu_common_newfstat_ret(*fd, (void **)statbuf_ptr, STAT_NATIVE, "sys_newfstat");
@@ -1115,7 +1125,7 @@ void ksu_handle_newfstat_ret(unsigned int *fd, struct stat __user **statbuf_ptr)
 void ksu_handle_fstat64_ret(unsigned long *fd, struct stat64 __user **statbuf_ptr)
 {
 
-	if (likely(!ksu_vfs_read_hook))
+	if (likely(!ksu_init_rc_hook))
 		return;
 
 	// WARNING: LE-only!!!

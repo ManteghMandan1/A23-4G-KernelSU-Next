@@ -18,6 +18,7 @@
 #include <linux/types.h>
 #include <linux/uaccess.h>
 #include <linux/uidgid.h>
+#include <linux/kernel.h>
 
 #include "policy/app_profile.h"
 #include "policy/allowlist.h"
@@ -46,9 +47,12 @@ static inline void ksu_handle_extra_susfs_work(void)
 /*
  * Fallback for the case where on_post_fs_data() never runs or the
  * packages.list observer misses the file. Retry the Manager search when
- * zygote spawns an app, at most once every 2 seconds, until it is found.
+ * zygote spawns an app, with exponential backoff (seconds): 5, 15, 30,
+ * 60, 60, 60. Stop after these attempts in one boot.
  */
-static unsigned long ksu_last_throne_retry;
+static const unsigned long ksu_throne_retry_delays[] = { 5, 15, 30, 60, 60, 60 };
+static unsigned int ksu_throne_retry_count;
+static unsigned long ksu_throne_next_retry;
 
 static void ksu_throne_retry_work_fn(struct work_struct *work)
 {
@@ -62,12 +66,21 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 {
     // we rely on the fact that zygote always call setresuid(3) with same uids
 
+#ifdef CONFIG_KSU_DEBUG
     pr_info("handle_setresuid from %d to %d\n", old_uid, new_uid);
+#endif
 
-    if (unlikely(!ksu_is_manager_appid_valid()) &&
-        time_after(jiffies, ksu_last_throne_retry + 2 * HZ)) {
-        ksu_last_throne_retry = jiffies;
-        schedule_work(&ksu_throne_retry_work);
+    if (unlikely(!ksu_is_manager_appid_valid())) {
+        if (ksu_throne_retry_count < ARRAY_SIZE(ksu_throne_retry_delays) &&
+            time_after_eq(jiffies, ksu_throne_next_retry)) {
+            ksu_throne_next_retry = jiffies +
+                ksu_throne_retry_delays[ksu_throne_retry_count] * HZ;
+            ksu_throne_retry_count++;
+            schedule_work(&ksu_throne_retry_work);
+        }
+    } else if (ksu_throne_retry_count) {
+        ksu_throne_retry_count = 0;
+        ksu_throne_next_retry = 0;
     }
 
     if (unlikely(is_uid_manager(new_uid))) {

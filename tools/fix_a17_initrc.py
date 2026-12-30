@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def replace_once(path: Path, old: str, new: str) -> None:
     data = path.read_text()
+    if new in data:
+        return  # already applied
     count = data.count(old)
     if count != 1:
         raise SystemExit(f"{path}: expected 1 match, found {count}:\n{old[:160]}")
