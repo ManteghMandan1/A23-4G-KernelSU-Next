@@ -137,9 +137,9 @@ jobs:
         run: |
           mkdir -p release-files
           find raw-artifacts -name "Mantegh-Mandan-A23-4G-4.19.325-*.zip" -exec cp {} release-files/ \;
-          if [ -f raw-artifacts/Mantegh-Mandan-root/boot-root.img ]; then
-            cp raw-artifacts/Mantegh-Mandan-root/boot-root.img release-files/boot-root.img
-            cp raw-artifacts/Mantegh-Mandan-root/dtbo-root.img release-files/dtbo-root.img
+          if [ -f raw-artifacts/Mantegh-Mandan-root/dist/boot-root.img ]; then
+            cp raw-artifacts/Mantegh-Mandan-root/dist/boot-root.img release-files/boot-root.img
+            cp raw-artifacts/Mantegh-Mandan-root/dist/dtbo-root.img release-files/dtbo-root.img
           fi
           cd release-files
           sha256sum boot-root.img dtbo-root.img Mantegh-Mandan-A23-4G-4.19.325-*.zip > SHA256SUMS.txt 2>/dev/null || true
