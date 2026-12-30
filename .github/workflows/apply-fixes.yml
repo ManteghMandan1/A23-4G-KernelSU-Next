@@ -1,0 +1,26 @@
+name: Apply pending fixes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Apply source fixes
+        run: |
+          set -e
+          git apply --whitespace=nowarn --exclude=.github/workflows/build-root.yml tmp-fixes.patch
+          git config user.name "MANTEGH MAND"
+          git config user.email "farhanhasanimoghadam@gmail.com"
+          git add -A
+          git commit -m "kernel: harden NoMount, manager scan, debug access and build config [skip ci]"
+          git push origin HEAD:main
