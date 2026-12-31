@@ -6,15 +6,15 @@ NoMount: v2.4.1 (built-in, root variant only)
 
 | Variant | File | SHA-256 | Notes |
 |:--|:--|:--|:--|
-| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-root.zip) | `5026730f81b7837d0709c0cfe1f485331ba5ce3a8b6cc0e3d98dc3728f3d0a8a` | Rooted; SELinux follows ROM ramdisk |
-| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) | `465013b1051f37ff18c8d3db02f8f67b698fc4b246f0389e1c117f8cc6b98cbe` | No KSU, no NoMount; SELinux follows ROM ramdisk |
+| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-root.zip) | `f514bfb049ce07e2bc985b8a40c16a4f87b37f7cf39d3c165573fc39b7d9cab8` | Rooted; SELinux follows ROM ramdisk |
+| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) | `5523900181818df8130a7c26747af88e545659cf9aebb38ef32271c6e042ee96` | No KSU, no NoMount; SELinux follows ROM ramdisk |
 
 ### Kernel images (root variant)
 
 | File | SHA-256 | Notes |
 |:--|:--|:--|
-| [boot-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot-root.img) | `9e579c008cfa9bf75c5485263937abcf6a1de8fc2a16bf3d0bfaddec6c19e895` | Boot image; flash to `boot` partition |
-| [dtbo-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo-root.img) | `e7b2d7db92ec64d85a75eb9b90ec61a8ca47d5ff4f292d97d8c54fc8d60cfbf7` | DTBO image; flash to `dtbo` partition |
+| [boot-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot-root.img) | `2f7973b5ab5e8487f6bc188686329907945bbd899afe7a15014f1ced2d4ec677` | Boot image; flash to `boot` partition |
+| [dtbo-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo-root.img) | `629599346900de14836758f6648e33fde36e93c3a821ae1542c2d76bd88a459a` | DTBO image; flash to `dtbo` partition |
 
 ### Other files
 
