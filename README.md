@@ -44,7 +44,7 @@ Optional: to flash `boot-root.img` instead, use **Install** > **Install Image**,
 
 ### Step 3 - Install KernelSU-Next Manager (root variant only)
 
-1. Download and install [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KKernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk).
+1. Download and install [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk).
 2. Open the Manager. It should show **Working**.
 
 ## Credits
