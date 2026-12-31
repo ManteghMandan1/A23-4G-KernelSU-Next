@@ -21,6 +21,7 @@ NoMount: v2.4.1 (built-in, root variant only)
 | File | SHA-256 |
 |:--|:--|
 | [KernelSU-Next Manager v3.4.2 (33355) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) | `774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58` |
+| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/SHA256SUMS.txt) | `2327c35082dcedc7e167e834f5d1232a62b8e24fe2e96d3caa24a2d24ac6cc99` |
 
 ## How to install
 
