@@ -8,22 +8,22 @@ NoMount: v2.4.1 (built-in, root variant only)
 
 | Variant | File | SHA-256 | Notes |
 |:--|:--|:--|:--|
-| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-root.zip) | `f514bfb049ce07e2bc985b8a40c16a4f87b37f7cf39d3c165573fc39b7d9cab8` | Rooted; SELinux follows ROM ramdisk |
-| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) | `5523900181818df8130a7c26747af88e545659cf9aebb38ef32271c6e042ee96` | No KSU, no NoMount; SELinux follows ROM ramdisk |
+| root — KernelSU-Next + SUSFS + NoMount | [Mantegh-Mandan-A23-4G-4.19.325-root.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V2/Mantegh-Mandan-A23-4G-4.19.325-root.zip) | `8821af13d1ae86d0c58866b99a3e9cba294e4457040eddd2a7d41b44aa147350` | Rooted; SELinux follows ROM ramdisk |
+| nonroot — Clean stock (no root) | [Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V2/Mantegh-Mandan-A23-4G-4.19.325-nonroot.zip) | `a327c086fc420597389d129da1a57165cde3044240dea428886f40c521107ae6` | No KSU, no NoMount; SELinux follows ROM ramdisk |
 
 ### Kernel images (root variant)
 
 | File | SHA-256 | Notes |
 |:--|:--|:--|
-| [boot-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/boot-root.img) | `2f7973b5ab5e8487f6bc188686329907945bbd899afe7a15014f1ced2d4ec677` | Boot image; flash to `boot` partition |
-| [dtbo-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/dtbo-root.img) | `629599346900de14836758f6648e33fde36e93c3a821ae1542c2d76bd88a459a` | DTBO image; flash to `dtbo` partition |
+| [boot-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V2/boot-root.img) | `a0b5da733fe745b62c30b6cea19b1b0bbbba9c917de31fb5f81ae1436c5f8686` | Boot image; flash to `boot` partition |
+| [dtbo-root.img](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V2/dtbo-root.img) | `1419eb09dc7d47a40ed23feb78abcb89bfcd6f07e44c8228c346e6a714676c83` | DTBO image; flash to `dtbo` partition |
 
 ### Other files
 
 | File | SHA-256 |
 |:--|:--|
 | [KernelSU-Next Manager v3.5.0 (33808) APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.5.0/KernelSU_Next_v3.5.0_33808-release.apk) | `ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50` |
-| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V1/SHA256SUMS.txt) | `2327c35082dcedc7e167e834f5d1232a62b8e24fe2e96d3caa24a2d24ac6cc99` |
+| [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-KernelSU-Next/releases/download/V2/SHA256SUMS.txt) | `1e3f9c8dc72275dcc6626c3ebf103e5131e473891ad8d2c49cf90b4b9971ad6b` |
 
 ## How to install
 
