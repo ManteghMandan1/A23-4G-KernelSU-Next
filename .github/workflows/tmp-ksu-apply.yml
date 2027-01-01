@@ -1,0 +1,25 @@
+name: Append KernelSU-Next update commit
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply patch and push
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://tmpfiles.org/wgeweQXrhyK3/ksu_update_full.patch -o /tmp/page.html
+          URL=$(grep -oE 'https://tmpfiles.org/dl/[^"'"'"']+' /tmp/page.html | head -1)
+          curl -fSL --retry 3 "$URL" -o /tmp/ksu.patch
+          git apply --binary /tmp/ksu.patch
+          git rm -q .github/workflows/tmp-ksu-apply.yml
+          git config user.name "MANTEGH MAND"
+          git config user.email "farhanhasanimoghadam@gmail.com"
+          git add -A
+          git commit -m "kernel: update KernelSU-Next to v3.5.0 legacy (UAPI 7) [skip ci]"
+          git push origin HEAD:main
