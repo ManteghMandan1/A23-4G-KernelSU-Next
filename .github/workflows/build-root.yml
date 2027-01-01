@@ -1,7 +1,7 @@
 name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 env:
-  RELEASE_VERSION: V1
+  RELEASE_VERSION: V2
 
 on:
   workflow_dispatch:
@@ -154,7 +154,7 @@ jobs:
           body: |
             - **Kernel:** 4.19.325-Mantegh-Mandan
             - **SELinux:** Dynamic (follows ROM ramdisk — Enforcing or Permissive)
-            - **Manager:** KernelSU-Next v3.4.2 (33355) — https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk
+            - **Manager:** KernelSU-Next v3.5.0 (33808) — https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.5.0/KernelSU_Next_v3.5.0_33808-release.apk
             - **SUSFS:** v2.4.0 (root variant only)
             - **NoMount:** v2.4.1 (root variant only) — https://github.com/maxsteeel/nomount/releases/download/v2.4.1/NoMount-v2.4.1-release-900.zip
 
