@@ -207,6 +207,8 @@ static int apply_kernelsu_rules_fn(void *ptr)
     ksu_allow(db, "shell", "proc", "file", "read");
     ksu_allow(db, "shell", "proc", "file", "getattr");
 #endif
+    // Let logd inspect root process attributes.
+    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "process", "getattr");
 
     // Allow system server kill su process
     ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
